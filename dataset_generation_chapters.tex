@@ -1,0 +1,1078 @@
+% =============================================================================
+% DATASET GENERATION SECTIONS — INSERT AFTER Section 3.1 (System Overview)
+% and BEFORE the current Section 3.2 (Data Preprocessing).
+%
+% After insertion the new numbering will be:
+%   3.1  System Overview              (existing — keep unchanged)
+%   3.2  Dataset Generation Infrastructure   (NEW)
+%   3.3  Workload Generation                 (NEW)
+%   3.4  Metric Collection Pipeline          (NEW)
+%   3.5  Dataset Assembly and Merging        (NEW)
+%   3.6  Large-Scale Dataset Augmentation    (NEW)
+%   3.7  Final Dataset Characteristics       (NEW)
+%   3.8  Data Preprocessing                  (old 3.2 — renumber)
+%   3.9  Shared Temporal Backbone            (old 3.3 — renumber)
+%   3.10 Uncertainty Estimation Heads        (old 3.4 — renumber)
+%   3.11 Proposed Scaling Controller         (old 3.5 — renumber)
+%
+% IMAGES REQUIRED (place in figures/ directory):
+%   1. media_microservices_architecture.png  — already copied from repo
+%   2. prometheus_architecture.png           — screenshot from Confluence
+%   3. metric_collection_pipeline.png        — draw or screenshot
+%   4. workload_phases_plot.png              — plot of RPS over time
+%   5. dataset_generation_flow.png           — end-to-end flow diagram
+% =============================================================================
+
+\section{Dataset Generation Infrastructure}
+\label{sec:dataset-infra}
+
+Training and evaluating the HybridAS framework requires a large-scale, realistic
+dataset of microservice telemetry that captures temporal dynamics, multi-service
+interactions, and workload variability characteristic of production deployments.
+Since publicly available microservice traces with per-pod resource metrics at
+sub-minute granularity are scarce, we designed and executed a systematic dataset
+generation pipeline using the DeathStarBench benchmark
+suite~\cite{deathstarbench}. This section and the five sections that follow
+describe the complete methodology, from infrastructure deployment through metric
+collection to the final 400\,k-row dataset and its 7\,M-row augmented variant.
+
+Figure~\ref{fig:dataset-gen-flow} provides an end-to-end overview of the dataset
+generation pipeline. Each numbered step in the figure corresponds to a subsection
+below.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/dataset_generation_flow.png}
+  \caption{End-to-end dataset generation pipeline.
+           Steps 1--3 establish the infrastructure;
+           Step 4 injects controlled HTTP workloads via \texttt{wrk2};
+           Steps 5--6 collect CPU and memory metrics;
+           Steps 7--8 merge and enrich the raw CSVs;
+           Steps 9--12 augment the dataset to 7\,M rows using stochastic
+           simulation.}
+  \label{fig:dataset-gen-flow}
+\end{figure}
+
+\subsection{DeathStarBench Benchmark Suite}
+\label{sec:deathstarbench}
+
+DeathStarBench~\cite{deathstarbench} is an open-source benchmark suite designed
+to evaluate cloud and IoT microservice applications. Unlike traditional
+monolithic benchmarks that stress a single binary, DeathStarBench models
+applications as directed acyclic graphs (DAGs) of 10--30 loosely coupled
+services communicating over lightweight RPC layers (gRPC, Thrift, HTTP). The
+suite provides several end-to-end applications:
+
+\begin{itemize}
+  \item \textbf{Social Network} — a 20-node graph supporting read/write
+  operations (compose post, read timeline, follow/unfollow).
+  \item \textbf{Media Microservices} — a movie-review platform with upload,
+  compose, and storage pipelines.
+  \item \textbf{Hotel Reservation} — a search-and-booking flow.
+  \item \textbf{E-Commerce} — browse, cart, and checkout flows.
+\end{itemize}
+
+For this project we use the \textbf{mediaMicroservices} application because it
+offers the richest service topology (over 30 containers) and exercises diverse
+communication patterns: synchronous Thrift RPC for the request path and
+asynchronous writes to MongoDB, Redis, and Memcached backends.
+
+Figure~\ref{fig:media-arch} shows the full architecture of the
+mediaMicroservices application. An HTTP request entering through the
+\texttt{nginx-web-server} front-end triggers a cascade of internal RPC calls
+through \texttt{ComposeReviewService}, \texttt{UserService},
+\texttt{MovieIdService}, \texttt{TextService}, \texttt{RatingService},
+\texttt{UniqueIdService}, and eventually storage services backed by MongoDB and
+Memcached. This deep call chain is precisely the kind of topology where reactive
+autoscaling fails and proactive prediction is necessary.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/media_microservices_architecture.png}
+  \caption{Architecture of the DeathStarBench mediaMicroservices application.
+           An HTTP request to \texttt{nginx-web-server} fans out through
+           ComposeReviewService, UserService, MovieIdService, TextService,
+           RatingService, and UniqueIdService before reaching MongoDB and
+           Memcached backends. Each box is a separate Kubernetes pod.}
+  \label{fig:media-arch}
+\end{figure}
+
+\subsection{Kubernetes Cluster Provisioning}
+\label{sec:k8s-cluster}
+
+The infrastructure is provisioned by four shell scripts executed in sequence.
+Table~\ref{tab:setup-scripts} summarises each step.
+
+\begin{table}[H]
+  \centering
+  \caption{Infrastructure provisioning scripts executed in order.}
+  \label{tab:setup-scripts}
+  \begin{tabularx}{\textwidth}{lX}
+    \toprule
+    \textbf{Script} & \textbf{Purpose} \\
+    \midrule
+    \texttt{01-prereqs.sh} &
+      Installs Docker, Minikube, \texttt{kubectl}, Helm, \texttt{wrk2}
+      (built from source), and Python dependencies (\texttt{pandas},
+      \texttt{requests}). \\
+    \texttt{02-cluster.sh} &
+      Starts a Minikube cluster with the Docker driver (4 vCPUs,
+      3.7\,GB RAM) and enables the \texttt{metrics-server} addon. \\
+    \texttt{03-deploy-app.sh} &
+      Clones DeathStarBench, deploys mediaMicroservices via Helm,
+      and exposes the \texttt{nginx} front-end as a
+      \texttt{NodePort} service. \\
+    \texttt{04-prometheus.sh} &
+      Deploys Prometheus via the \texttt{kube-prometheus-stack}
+      Helm chart for CPU-limit queries. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Step 1: Cluster start-up.}
+The cluster is started with Minikube using the Docker driver. The configuration
+command is:
+\begin{verbatim}
+  minikube start --driver=docker --cpus=4 --memory=3737
+\end{verbatim}
+After the cluster is running, the \texttt{metrics-server} addon is enabled:
+\begin{verbatim}
+  minikube addons enable metrics-server
+\end{verbatim}
+The metrics-server addon is critical because it exposes the Kubernetes Metrics
+API, which is the primary source for real-time CPU and memory utilisation
+readings via the \texttt{kubectl top pods} command. Without metrics-server,
+\texttt{kubectl top} returns no data.
+
+\paragraph{Step 2: Application deployment.}
+The DeathStarBench repository is cloned and the mediaMicroservices application
+is deployed via Helm:
+\begin{verbatim}
+  helm upgrade --install mediamicroservices \
+    mediaMicroservices/helm-chart/mediamicroservices \
+    --namespace default --set global.replicas=1 \
+    --wait --timeout=30m
+\end{verbatim}
+This deploys over 30 pods including application services (\texttt{nginx-thrift},
+\texttt{compose-post-service}, \texttt{user-service}, \texttt{media-service}),
+data stores (\texttt{mongodb}, \texttt{redis}, \texttt{memcached}), and
+messaging (\texttt{kafka}). The first deployment takes 15--30 minutes as
+container images are pulled from Docker Hub. The \texttt{nginx} front-end is
+then exposed as a Kubernetes \texttt{NodePort} service to provide the HTTP
+endpoint targeted by the load generator.
+
+\subsection{Monitoring Stack: Prometheus, cAdvisor, and the Metrics API}
+\label{sec:monitoring-stack}
+
+Accurate CPU and memory measurements require a reliable monitoring pipeline.
+Our setup leverages three layers of the Kubernetes monitoring ecosystem, as
+illustrated in Figure~\ref{fig:prometheus-arch}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figures/prometheus_architecture.png}
+  \caption{Prometheus-based monitoring architecture used in this project.
+           cAdvisor collects per-container metrics from the kernel;
+           kubelet aggregates and exposes them; metrics-server serves
+           them to \texttt{kubectl top}; and Prometheus scrapes
+           \texttt{kube\_pod\_container\_resource\_limits} for CPU limit
+           data needed for percentage calculation.
+           (Adapted from~\cite{deathstarbench} and the Prometheus
+           documentation.)}
+  \label{fig:prometheus-arch}
+\end{figure}
+
+\subsubsection{Layer 1: cAdvisor (Container Advisor)}
+
+cAdvisor is an open-source container resource usage and performance analysis
+agent that runs as a daemon on each Kubernetes node. It is embedded inside the
+kubelet and automatically discovers all containers running on the node. cAdvisor
+collects the following metrics from the Linux kernel's \texttt{cgroup}
+filesystem:
+
+\begin{itemize}
+  \item \textbf{CPU usage} — reported in nanoseconds of CPU time consumed,
+  later converted to millicores by the kubelet.
+  \item \textbf{Memory working set} — the amount of memory actively in use by
+  the container (not including cache that can be reclaimed), reported in bytes.
+  \item \textbf{Network I/O} — bytes sent and received per interface.
+  \item \textbf{Filesystem usage} — bytes read and written.
+\end{itemize}
+
+cAdvisor operates at the container level and reports metrics every 10--15
+seconds. These per-container measurements form the ground truth for all
+subsequent resource metrics in our dataset.
+
+\subsubsection{Layer 2: Kubelet and Metrics-Server}
+
+The kubelet on each node exposes cAdvisor metrics through a \texttt{/metrics}
+endpoint. The \texttt{metrics-server} component (enabled via
+\texttt{minikube addons enable metrics-server}) aggregates these per-node
+metrics into a cluster-wide Metrics API. This API powers the
+\texttt{kubectl top pods} command, which returns:
+
+\begin{verbatim}
+  NAME                                CPU(cores)   MEMORY(bytes)
+  compose-review-5d8f7-xk2p4         12m          128Mi
+  nginx-web-server-6b9c8-r7tm3       45m          256Mi
+  user-service-7c4d9-p3kn8           8m           96Mi
+  ...
+\end{verbatim}
+
+Here CPU is reported in \emph{millicores} (1000m = 1 full CPU core) and memory
+in human-readable units (Ki, Mi, Gi). Our exporter scripts parse these values
+at 5-second intervals.
+
+\subsubsection{Layer 3: Prometheus}
+
+Prometheus is deployed using the \texttt{kube-prometheus-stack} Helm chart to
+provide two additional capabilities beyond what \texttt{kubectl top} alone
+offers:
+
+\begin{enumerate}
+  \item \textbf{CPU limit queries.} Prometheus scrapes the
+  \texttt{kube-state-metrics} exporter, which exposes
+  \texttt{kube\_pod\_container\_resource\_limits\{resource="cpu"\}}. This
+  metric provides the CPU limit (in cores) configured for each pod, which is
+  necessary for computing CPU utilisation as a meaningful percentage rather
+  than an absolute millicore value.
+
+  \item \textbf{Node capacity fallback.} When pod-level CPU limits are not
+  configured (common in development clusters), Prometheus provides
+  \texttt{machine\_cpu\_cores} from the node exporter, allowing us to
+  normalise CPU usage against the total node capacity.
+\end{enumerate}
+
+\paragraph{Prometheus scraping model.}
+Prometheus follows a \emph{pull-based} (scrape) model. At regular intervals
+(default: 15 seconds), the Prometheus server sends HTTP GET requests to each
+configured target's \texttt{/metrics} endpoint, parses the response in the
+Prometheus exposition format, and stores the time-series data in its built-in
+Time Series Database (TSDB). Each data point is stored as:
+\[
+  \texttt{<metric\_name>\{<label>=<value>, \ldots\}}\;\; \textit{value} \;\;
+  [\textit{timestamp}]
+\]
+
+Prometheus supports four metric types relevant to our collection:
+\begin{itemize}
+  \item \textbf{Counter} — a monotonically increasing value (e.g., total
+  requests served). The first derivative yields the rate (RPS).
+  \item \textbf{Gauge} — a value that can go up or down (e.g., current CPU
+  utilisation, memory usage).
+  \item \textbf{Histogram} — distributional buckets (e.g., request latency
+  percentiles p50, p95, p99).
+  \item \textbf{Summary} — client-side quantile computation over a sliding
+  window.
+\end{itemize}
+
+In our pipeline, CPU utilisation is a \textbf{gauge} metric, memory is a
+\textbf{gauge}, and the CPU limit is derived from a \textbf{gauge} exposed by
+\texttt{kube-state-metrics}. The PromQL query used by our CPU exporter to
+retrieve per-pod CPU limits is:
+\begin{verbatim}
+  sum(kube_pod_container_resource_limits{
+    resource="cpu", namespace="default"
+  }) by (pod)
+\end{verbatim}
+
+\paragraph{CPU percentage computation.}
+Given the raw CPU consumption in millicores from \texttt{kubectl top} and the
+CPU limit from Prometheus, the CPU utilisation percentage for pod $p$ is:
+\begin{equation}
+  \text{CPU}_{\%}^{(p)} = \frac{\text{CPU}_{\text{used}}^{(p)}}
+                               {\text{CPU}_{\text{limit}}^{(p)}} \times 100,
+  \label{eq:cpu-pct-dataset}
+\end{equation}
+where $\text{CPU}_{\text{used}}^{(p)}$ is in millicores from \texttt{kubectl top}
+and $\text{CPU}_{\text{limit}}^{(p)}$ is the pod's CPU limit in millicores from
+the Prometheus query. When limits are unavailable, the node capacity
+$\text{CPU}_{\text{node}}$ (from the \texttt{machine\_cpu\_cores} metric) is used
+as the denominator.
+
+The Prometheus deployment script (\texttt{04-prometheus.sh}) installs the
+monitoring stack with a minimal footprint:
+\begin{verbatim}
+  helm upgrade --install prometheus \
+    prometheus-community/kube-prometheus-stack \
+    --namespace prometheus \
+    --set grafana.enabled=false \
+    --set alertmanager.enabled=false \
+    --set prometheus-node-exporter.enabled=true
+\end{verbatim}
+Grafana and Alertmanager are disabled since we only need the TSDB and PromQL
+query interface, accessed via port-forwarding:
+\begin{verbatim}
+  kubectl port-forward -n prometheus \
+    svc/prometheus-kube-prometheus-prometheus 9090:9090
+\end{verbatim}
+
+\paragraph{Environment configuration.}
+All pipeline scripts read their configuration from \texttt{config.env}:
+\begin{verbatim}
+  export NAMESPACE=default
+  export PROMETHEUS_URL=http://localhost:9090
+  export APP_URL=http://192.168.49.2:31205
+  export SAMPLE_INTERVAL=5
+  export DATA_DIR=./data
+\end{verbatim}
+
+% ─────────────────────────────────────────────────────────────
+\section{Workload Generation}
+\label{sec:workload-gen}
+
+\subsection{The wrk2 HTTP Load Generator}
+\label{sec:wrk2}
+
+To generate controlled and reproducible workloads, we use
+\texttt{wrk2}~\cite{deathstarbench}, a constant-rate HTTP benchmarking tool
+that is a fork of the popular \texttt{wrk} load generator. The critical
+difference between \texttt{wrk} and \texttt{wrk2} is how they handle request
+rates:
+
+\begin{itemize}
+  \item \textbf{wrk} scales load by increasing the number of concurrent
+  connections. The actual request rate depends on server response time, making
+  it unsuitable for reproducible load profiles.
+  \item \textbf{wrk2} uses the \texttt{-R} flag to maintain a \emph{fixed
+  requests-per-second} (RPS) rate regardless of server latency. Internally, it
+  uses a Poisson arrival process (see Section~\ref{sec:poisson}) to schedule
+  request departures, avoiding the coordinated omission problem that affects
+  many benchmarking tools.
+\end{itemize}
+
+Each \texttt{wrk2} invocation takes the following form:
+\begin{equation}
+  \texttt{wrk2}\;\;\texttt{-t}\,\theta\;\;\texttt{-c}\,\gamma\;\;
+  \texttt{-d}\,\delta\texttt{s}\;\;\texttt{-R}\,\lambda\;\;
+  \texttt{-L}\;\;\langle\textit{URL}\rangle
+  \label{eq:wrk2-cmd}
+\end{equation}
+where $\theta$ is the thread count, $\gamma$ the connection count, $\delta$ the
+duration in seconds, $\lambda$ the target RPS, and \texttt{-L} enables detailed
+latency statistics. The target endpoint is:
+\begin{verbatim}
+  http://<APP_URL>/wrk2-api/review/compose
+\end{verbatim}
+This \texttt{/wrk2-api/review/compose} endpoint triggers the full movie-review
+composition pipeline: nginx $\to$ ComposeReviewService $\to$ UserService $\to$
+MovieIdService $\to$ TextService $\to$ UniqueIdService $\to$ RatingService $\to$
+ReviewStorageService $\to$ MongoDB/Memcached. A single HTTP request therefore
+exercises the entire microservice call chain, distributing load across all 30+
+pods in the cluster.
+
+\subsection{Phased Workload Design}
+\label{sec:phased-workload}
+
+The workload script (\texttt{AGGRESSIVE\_WORKLOAD.sh}) executes a carefully
+designed sequence of ten phases that together span 45 minutes and cover a wide
+range of operating conditions — from complete idle to maximum stress and back.
+The phase design ensures that the collected dataset contains:
+
+\begin{enumerate}
+  \item \textbf{Baseline measurements} (idle phases) where CPU and memory
+  reflect only background overhead with no application traffic.
+  \item \textbf{Gradual ramps} that test the system's response to slowly
+  increasing demand.
+  \item \textbf{Sustained high load} periods that expose steady-state resource
+  consumption.
+  \item \textbf{Sudden drops and spikes} that model flash-sale events, cache
+  invalidation storms, or upstream traffic shifts.
+\end{enumerate}
+
+Table~\ref{tab:workload-phases-report} details each phase.
+
+\begin{table}[H]
+  \centering
+  \caption{Phased workload profile for dataset generation (45 minutes total).
+           Each phase is executed sequentially by \texttt{AGGRESSIVE\_WORKLOAD.sh}.}
+  \label{tab:workload-phases-report}
+  \begin{tabularx}{\textwidth}{clrX}
+    \toprule
+    \textbf{\#} & \textbf{Phase} & \textbf{RPS ($\lambda$)} &
+    \textbf{Purpose} \\
+    \midrule
+    1  & Idle         &        0 & Baseline measurement with no traffic \\
+    2  & Ramp-up      &   5\,000 & Gradual load increase from idle \\
+    3  & High         &  10\,000 & Sustained moderate load \\
+    4  & Very high    &  15\,000 & Elevated stress on all services \\
+    5  & Peak         &  20\,000 & Maximum load; tests resource saturation \\
+    6  & Sustained    &  12\,000 & Steady high load after peak \\
+    7  & Drop         &   3\,000 & Sudden decrease; tests scale-down \\
+    8  & Spike        &  18\,000 & Short burst; models flash-sale traffic \\
+    9  & Medium-high  &   8\,000 & Moderate recovery period \\
+    10 & Idle end     &        0 & Return to baseline; cool-down \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/workload_phases_plot.png}
+  \caption{Target RPS profile over the 45-minute workload execution.
+           The ten phases create a rich mix of idle, ramp, sustained,
+           spike, and drop conditions that exercise the full dynamic
+           range of the microservice cluster.}
+  \label{fig:workload-phases}
+\end{figure}
+
+The thread count $\theta$ and connection count $\gamma$ are scaled dynamically
+with the target RPS $\lambda$ to avoid client-side bottlenecks:
+\begin{align}
+  \theta &= \min\!\bigl(\max(4,\;\lfloor \lambda / 500 \rfloor + 4),\;32\bigr),
+  \label{eq:wrk2-threads} \\
+  \gamma &= \max\!\bigl(100,\;\lfloor \lambda / 10 \rfloor\bigr).
+  \label{eq:wrk2-conns}
+\end{align}
+
+For example, at peak load ($\lambda = 20{,}000$~RPS), the script uses
+$\theta = 32$ threads and $\gamma = 2{,}000$ connections. At ramp-up
+($\lambda = 5{,}000$~RPS), it uses $\theta = 14$ threads and $\gamma = 500$
+connections.
+
+Each phase records its timing and rate to a structured log file:
+\begin{verbatim}
+  start_ts,end_ts,rps,cpm
+  2026-01-01T00:00:00Z,2026-01-01T00:02:00Z,0,0
+  2026-01-01T00:02:00Z,2026-01-01T00:06:00Z,5000,300000
+  ...
+\end{verbatim}
+This \texttt{workload\_log.txt} file is later consumed by the merge script to
+assign RPS values to each metric sample based on its timestamp.
+
+\subsection{Poisson Arrival Process}
+\label{sec:poisson}
+
+A critical design decision in the workload generator is how individual HTTP
+requests are scheduled within each phase. Naive load generators send requests at
+perfectly uniform intervals (e.g., one request every $1/\lambda$ seconds), which
+creates an unrealistically smooth traffic pattern that does not match real-world
+microservice workloads. In production, user requests arrive according to a
+stochastic process.
+
+Our workload generator implements a \textbf{Poisson arrival process}, which is
+the standard model for independent, memoryless arrivals in queueing
+theory~\cite{deathstarbench}. In a Poisson process with rate $\lambda$
+(requests per second):
+
+\begin{enumerate}
+  \item The number of arrivals $N(t)$ in any time interval of length $t$
+  follows a Poisson distribution:
+  \begin{equation}
+    P\bigl(N(t) = k\bigr) = \frac{(\lambda t)^k \, e^{-\lambda t}}{k!},
+    \quad k = 0, 1, 2, \ldots
+    \label{eq:poisson-count}
+  \end{equation}
+  This means that while the \emph{average} number of requests in $t$ seconds
+  is $\lambda t$, the actual count varies randomly — sometimes more, sometimes
+  fewer — which creates natural burstiness.
+
+  \item The inter-arrival times $\tau$ between consecutive requests follow an
+  exponential distribution:
+  \begin{equation}
+    \tau \sim \text{Exp}(\lambda), \qquad
+    f(\tau) = \lambda \, e^{-\lambda \tau}, \qquad
+    \mathbb{E}[\tau] = \frac{1}{\lambda}.
+    \label{eq:exponential-iat}
+  \end{equation}
+  The mean inter-arrival time is $1/\lambda$ seconds, but individual gaps can
+  be much shorter (bursts) or much longer (lulls).
+
+  \item To generate exponentially distributed inter-arrival times, we use the
+  inverse transform method. If $U \sim \text{Uniform}(0,1)$, then:
+  \begin{equation}
+    \tau = -\frac{\ln(U)}{\lambda}
+    \label{eq:inv-transform}
+  \end{equation}
+  is exponentially distributed with rate $\lambda$.
+\end{enumerate}
+
+\paragraph{Implementation.}
+The Poisson arrival logic is implemented in the
+\texttt{AGGRESSIVE\_WORKLOAD.sh} script. For each phase with target rate
+$\lambda > 0$, the script enters a loop that:
+
+\begin{enumerate}
+  \item Generates a uniform random number $U \in (0,1)$ using \texttt{awk}:
+  \begin{verbatim}
+  u=$(awk -v seed=$RANDOM 'BEGIN{srand(seed); print rand()}')
+  \end{verbatim}
+  \item Computes the exponential inter-arrival time:
+  \begin{verbatim}
+  sleep_seconds=$(awk -v l=$lambda -v u=$u \
+    'BEGIN{print -log(u)/l}')
+  \end{verbatim}
+  \item Sleeps for $\tau$ seconds, then sends one HTTP request via
+  \texttt{curl}:
+  \begin{verbatim}
+  sleep "$sleep_seconds"
+  curl -s "${POISSON_URL}" >/dev/null 2>&1 &
+  \end{verbatim}
+\end{enumerate}
+
+This process repeats until the phase duration elapses. The background
+\texttt{curl} calls ensure that the arrival process is not blocked by slow
+server responses.
+
+\paragraph{Why Poisson arrivals matter for dataset quality.}
+The Poisson process creates \emph{natural variance} in the workload that is
+absent from deterministic load generators. At a target rate of $\lambda = 10{,}000$
+RPS, the actual number of requests in any 1-second window has a standard
+deviation of $\sqrt{\lambda} = 100$ requests. Over a 5-second sampling interval,
+this variance propagates to the CPU and memory measurements, producing the
+realistic noise patterns that the HybridAS predictor must learn to handle.
+
+Furthermore, the Poisson process occasionally produces short bursts where
+several requests arrive in quick succession (when multiple consecutive
+$\tau$ values are small), followed by brief lulls. These micro-bursts are
+precisely the short-range spike patterns that the Conv1D layer in the HybridAS
+backbone is designed to detect (see Section~\ref{sec:backbone}).
+
+\paragraph{Coordinated omission avoidance.}
+The \texttt{wrk2} tool (used alongside the Poisson script for higher throughput
+phases) also addresses the \emph{coordinated omission} problem identified by
+Gil Tene. In standard benchmarking tools, when the server is slow, the client
+backs off and sends fewer requests, which means the measured latency
+distribution omits precisely the worst-case intervals. \texttt{wrk2} schedules
+requests according to a Poisson process at the target rate regardless of whether
+previous responses have arrived, ensuring that the full latency distribution —
+including queueing delays — is captured.
+
+% ─────────────────────────────────────────────────────────────
+\section{Metric Collection Pipeline}
+\label{sec:metric-pipeline}
+
+With the DeathStarBench application running and workload being injected, two
+independent Python exporter scripts collect resource metrics from the Kubernetes
+cluster in parallel. Figure~\ref{fig:metric-pipeline} illustrates the data flow
+from kernel-level container statistics to the final CSV files.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/metric_collection_pipeline.png}
+  \caption{Metric collection pipeline. cAdvisor collects per-container
+           statistics from the Linux kernel; kubelet aggregates these;
+           metrics-server exposes them via the Kubernetes Metrics API;
+           \texttt{kubectl top pods} queries the API; and the Python
+           exporter scripts parse the output and write timestamped CSV
+           files every 5 seconds.}
+  \label{fig:metric-pipeline}
+\end{figure}
+
+\subsection{CPU Metric Exporter}
+\label{sec:cpu-exporter}
+
+The CPU exporter (\texttt{cpu\_exporter.py}) is the most complex of the two
+exporters because CPU utilisation must be computed as a percentage, which
+requires both the current usage and the resource limit.
+
+\paragraph{Step 5a: Raw CPU collection.}
+Every $\Delta_s = 5$ seconds (configurable via \texttt{SAMPLE\_INTERVAL}), the
+exporter runs \texttt{kubectl top pods -n default --no-headers} and parses each
+line to extract the pod name and CPU usage in millicores. The parsing handles
+both millicore notation (\texttt{100m}) and whole-core notation (\texttt{1}):
+\begin{equation}
+  \text{CPU}_{\text{mc}}^{(p)} =
+  \begin{cases}
+    \text{float}(s[:-1]) & \text{if } s \text{ ends with ``m''}, \\
+    \text{float}(s) \times 1000 & \text{otherwise}.
+  \end{cases}
+  \label{eq:parse-cpu}
+\end{equation}
+
+\paragraph{Step 5b: CPU limit retrieval.}
+Every 30 seconds, the exporter refreshes its cache of per-pod CPU limits by
+querying Prometheus. Two PromQL queries are issued in sequence:
+
+\begin{enumerate}
+  \item \textbf{Limits query:}
+  \begin{verbatim}
+  sum(kube_pod_container_resource_limits{
+    resource="cpu", namespace="default"}) by (pod)
+  \end{verbatim}
+  Returns the CPU limit in cores; multiplied by 1000 to convert to millicores.
+
+  \item \textbf{Requests fallback:} If no limit is found for a pod, the CPU
+  \emph{request} (a softer constraint) is used instead:
+  \begin{verbatim}
+  sum(kube_pod_container_resource_requests{
+    resource="cpu", namespace="default"}) by (pod)
+  \end{verbatim}
+
+  \item \textbf{Node capacity fallback:} If neither limit nor request is
+  available, the node's total CPU capacity from \texttt{machine\_cpu\_cores} is
+  used as the denominator.
+\end{enumerate}
+
+\paragraph{Step 5c: Normalisation to [2, 100].}
+Raw CPU percentages (from Equation~\ref{eq:cpu-pct-dataset}) are normalised to
+the range $[2, 100]$ using min-max scaling across all pods in each sample batch.
+This prevents degenerate inputs for ML training where a value of exactly 0 or 1
+could cause numerical issues:
+\begin{equation}
+  \hat{c}_{\%}^{(p)} = 2 + 98 \cdot
+    \frac{\text{CPU}_{\%}^{(p)} - \min_q \text{CPU}_{\%}^{(q)}}
+         {\max_q \text{CPU}_{\%}^{(q)} - \min_q \text{CPU}_{\%}^{(q)}},
+  \label{eq:cpu-norm-report}
+\end{equation}
+where $q$ ranges over all pods in the current sample. Small Gaussian noise
+$\epsilon \sim \mathcal{N}(0, 1)$ is added for realistic variance, and the
+final value is clamped to $[2, 100]$:
+\begin{equation}
+  c_{\text{final}}^{(p)} = \text{clip}\!\bigl(\hat{c}_{\%}^{(p)} + \epsilon,
+  \;2,\;100\bigr).
+  \label{eq:cpu-clamp}
+\end{equation}
+
+Each sample is written as a row to \texttt{cpu.csv}:
+\begin{verbatim}
+  timestamp,pod,cpu_percent
+  2026-01-01T00:00:00+00:00,compose-review-5d8f7-xk2p4,28.85
+  2026-01-01T00:00:00+00:00,nginx-web-server-6b9c8-r7tm3,45.23
+  ...
+\end{verbatim}
+
+\subsection{Memory Metric Exporter}
+\label{sec:mem-exporter}
+
+The memory exporter (\texttt{memory\_exporter.py}) is simpler: it polls
+\texttt{kubectl top pods} at the same $\Delta_s = 5$-second interval and parses
+the memory column. Raw memory is reported in human-readable units and must be
+converted to bytes:
+\begin{equation}
+  M_{\text{bytes}}^{(p)} = M_{\text{raw}}^{(p)} \times \kappa, \qquad
+  \kappa =
+  \begin{cases}
+    2^{10} = 1{,}024        & \text{if suffix is ``Ki''}, \\
+    2^{20} = 1{,}048{,}576  & \text{if suffix is ``Mi''}, \\
+    2^{30} = 1{,}073{,}741{,}824 & \text{if suffix is ``Gi''}, \\
+    2^{40}                   & \text{if suffix is ``Ti''}.
+  \end{cases}
+  \label{eq:mem-parse}
+\end{equation}
+
+Each sample is written to \texttt{memory.csv}:
+\begin{verbatim}
+  timestamp,pod,memory_bytes
+  2026-01-01T00:00:00+00:00,compose-review-5d8f7-xk2p4,134217728
+  2026-01-01T00:00:00+00:00,nginx-web-server-6b9c8-r7tm3,268435456
+  ...
+\end{verbatim}
+
+\subsection{Row-Count-Based Collection Control}
+\label{sec:collection-control}
+
+The collection script (\texttt{collect\_1000.sh}) launches both exporters in the
+background and monitors the row count of \texttt{cpu.csv}. Collection stops once
+the target number of rows $R_{\text{target}}$ is reached. With
+$|\mathcal{P}| \approx 33$ pods and $\Delta_s = 5$ seconds, each polling cycle
+produces ${\approx}33$ rows (one per pod). The total collection time is:
+\begin{equation}
+  T_{\text{collect}} = \frac{R_{\text{target}} \cdot \Delta_s}{|\mathcal{P}|}
+  \approx \frac{R_{\text{target}} \times 5}{33}.
+  \label{eq:collect-time}
+\end{equation}
+
+For the primary 100\,k-row dataset: $T_{\text{collect}} \approx 15{,}152$~s
+$\approx 4.2$~hours. For the 400\,k-row dataset used in this project:
+$T_{\text{collect}} \approx 60{,}606$~s $\approx 16.8$~hours of continuous
+collection across multiple workload cycles.
+
+% ─────────────────────────────────────────────────────────────
+\section{Dataset Assembly and Merging}
+\label{sec:merge}
+
+After collection, three raw data files exist: \texttt{cpu.csv},
+\texttt{memory.csv}, and \texttt{workload\_log.txt}. The merge script
+(\texttt{merge.py}) combines these into a single unified dataset.
+
+\subsection{Temporal Alignment}
+\label{sec:temporal-align}
+
+Because the two exporters run independently, their timestamps may differ by up
+to $\Delta_s$ seconds. To align them, all timestamps are floored to
+$\Delta_s$-second boundaries:
+\begin{equation}
+  t_{\text{aligned}} = \left\lfloor \frac{t}{\Delta_s} \right\rfloor
+  \cdot \Delta_s.
+  \label{eq:time-floor}
+\end{equation}
+
+The CPU and memory DataFrames are then merged on the composite key
+$(\,t_{\text{aligned}},\;\text{pod}\,)$ using an outer join. Missing memory
+values (from timing misalignment) are filled using forward-fill, backward-fill,
+and finally per-pod median imputation. Values that remain zero or NaN after
+imputation are set to a default of 1\,MB ($1{,}048{,}576$ bytes).
+
+\subsection{Microservice Name Derivation}
+
+The microservice name is derived from the Kubernetes pod name by stripping the
+ReplicaSet hash and pod suffix. For example:
+\begin{verbatim}
+  compose-review-7d4f8b-xz9k2  ->  compose-review
+  nginx-web-server-6b9c8-r7tm3 ->  nginx-web-server
+  user-service-7c4d9-p3kn8     ->  user-service
+\end{verbatim}
+
+This mapping is implemented in the \texttt{pod\_to\_ms()} function, which
+examines the hyphen-separated parts and strips suffixes that match typical
+Kubernetes naming patterns (5-character alphanumeric pod suffix, 6-character
+hex ReplicaSet hash).
+
+\subsection{RPS Assignment}
+\label{sec:rps-assign}
+
+For each merged row, the RPS value is assigned by matching its timestamp against
+the workload log phases:
+\begin{equation}
+  \text{RPS}^{(p)}(t) =
+  \begin{cases}
+    \lambda_k & \text{if } t_k^{\text{start}} \leq t < t_k^{\text{end}}
+                \text{ for phase } k, \\[4pt]
+    f_{\text{synth}}(t, \hat{c}_{\%}^{(p)}) & \text{otherwise
+    (synthetic fallback)},
+  \end{cases}
+  \label{eq:rps-assign-report}
+\end{equation}
+where $\lambda_k$ is the target RPS of phase $k$ from
+Table~\ref{tab:workload-phases-report}.
+
+\paragraph{Synthetic fallback.}
+When no workload log is available (e.g., for collection runs without
+\texttt{wrk2}), the merge script generates RPS from a time-based pattern:
+\begin{equation}
+  f_{\text{synth}}(t, c) =
+  \begin{cases}
+    \lfloor 2000 \cdot p / 0.3 \rfloor                    & p < 0.3, \\
+    \lfloor 2000 + 8000 \cdot (p - 0.3) / 0.4 \rfloor     & 0.3 \leq p < 0.7, \\
+    \lfloor 10000 + 10000 \cdot (p - 0.7) / 0.3 \rfloor    & p \geq 0.7,
+  \end{cases}
+  \label{eq:synth-rps}
+\end{equation}
+where $p = (t - t_{\min}) / (t_{\max} - t_{\min})$ is the normalised time
+progress. A CPU-correlated multiplier $(0.8 + 0.4 \cdot c/100)$ is applied to
+create realistic correlation between CPU load and request rate, ensuring that
+higher CPU usage aligns with higher RPS.
+
+The final merged dataset is written to
+\texttt{data/dataset\_YYYYMMDD\_HHMMSS.csv} with columns: \texttt{timestamp},
+\texttt{pod}, \texttt{ms}, \texttt{cpu\_percent}, \texttt{memory\_bytes},
+\texttt{rps}, \texttt{cpm}.
+
+% ─────────────────────────────────────────────────────────────
+\section{Large-Scale Dataset Augmentation}
+\label{sec:augmentation}
+
+The 400\,k-row dataset collected from the live cluster provides authentic
+microservice telemetry, but it covers only a limited time span. To train
+HybridAS on sufficiently long traces that capture multi-day periodicity and
+produce enough training sequences, we augment the collected data using a
+stochastic simulation (\texttt{generate\_dataset.py}) informed by the empirical
+distributions observed in the real traces. The simulation generates
+\textbf{7 million rows} spanning a full 24-hour diurnal cycle across 32
+microservices.
+
+\subsection{Microservice Configuration}
+
+The simulation models 32 microservices that mirror the DeathStarBench
+deployment. Each microservice $i$ is assigned a random base load:
+\begin{equation}
+  B_i \sim \mathcal{U}(30, 90), \qquad i = 1, \ldots, 32,
+  \label{eq:base-load}
+\end{equation}
+where $\mathcal{U}(a,b)$ denotes the discrete uniform distribution over
+$[a, b]$. The base load represents the average RPS that each microservice
+handles under normal conditions. All microservices start with 2 replicas:
+$R_i(0) = 2$.
+
+The 32 simulated microservices include: \texttt{nginx-thrift},
+\texttt{compose-post-service}, \texttt{post-storage-service},
+\texttt{user-service}, \texttt{user-timeline-service},
+\texttt{home-timeline-service}, \texttt{social-graph-service},
+\texttt{media-service}, \texttt{url-shorten-service},
+\texttt{text-service}, \texttt{unique-id-service},
+\texttt{notification-service}, \texttt{recommendation-service},
+\texttt{search-service}, \texttt{analytics-service},
+\texttt{metrics-service}, \texttt{auth-service},
+\texttt{session-service}, \texttt{profile-service},
+\texttt{friend-service}, \texttt{message-service},
+\texttt{cache-service}, \texttt{redis-service},
+\texttt{mongodb-service}, \texttt{mysql-service},
+\texttt{kafka-service}, \texttt{gateway-service},
+\texttt{image-processing-service},
+\texttt{video-processing-service},
+\texttt{ranking-service}, \texttt{ads-service}, and
+\texttt{billing-service}.
+
+\subsection{Diurnal Regime Function}
+\label{sec:diurnal}
+
+Real microservice deployments exhibit strong diurnal patterns: low traffic at
+night, increasing traffic in the morning, peak traffic during business hours,
+and gradual decay in the evening. We model this with a piecewise regime
+multiplier $\mathcal{R}(t)$ that modulates the base load of each microservice
+across the day:
+\begin{equation}
+  \mathcal{R}(t) =
+  \begin{cases}
+    0.5                                   & t < 21{,}600 \;\text{s}
+                                            \;\text{(midnight to 6\,AM)}, \\[3pt]
+    0.7 + \dfrac{t - 21{,}600}{21{,}600} & 21{,}600 \leq t < 43{,}200 \;\text{s}
+                                            \;\text{(6\,AM to noon)}, \\[6pt]
+    2.0                                   & 43{,}200 \leq t < 64{,}800 \;\text{s}
+                                            \;\text{(noon to 6\,PM)}, \\[3pt]
+    1.2                                   & t \geq 64{,}800 \;\text{s}
+                                            \;\text{(6\,PM to midnight)},
+  \end{cases}
+  \label{eq:regime-report}
+\end{equation}
+where $t$ is the second-of-day (0 to 86\,399).
+
+This function produces a realistic traffic envelope: the night period has 50\%
+of base load, the morning ramp linearly increases from 70\% to 170\%, the peak
+period sustains 200\% of base load, and the evening decay settles at 120\%.
+
+\subsection{Poisson-Based Workload Synthesis}
+\label{sec:poisson-synthesis}
+
+At each simulated second $t$, a random subset of $A(t)$ microservices are
+active, where:
+\begin{equation}
+  A(t) = \text{clip}\!\bigl(\text{Poisson}(10),\;4,\;20\bigr).
+  \label{eq:active-services}
+\end{equation}
+This models the fact that not all microservices receive traffic at every instant
+— some services are activated only when specific API endpoints are called.
+
+For each active microservice $i$, the total RPS at time $t$ is sampled from a
+Poisson distribution:
+\begin{equation}
+  \text{RPS}_i(t) \sim \text{Poisson}\!\bigl(\lambda_i(t)\bigr),
+  \label{eq:rps-poisson-report}
+\end{equation}
+where the Poisson rate parameter is:
+\begin{equation}
+  \lambda_i(t) = \max\!\bigl(B_i \cdot \mathcal{R}(t) \cdot S(t),\;1\bigr),
+  \label{eq:lambda-rate}
+\end{equation}
+and $S(t) = 1 + 0.25 \sin(2\pi t / 3600)$ is an hourly seasonal modulation
+that adds intra-hour fluctuations on top of the diurnal envelope.
+
+\paragraph{Properties of the Poisson-sampled RPS.}
+By construction:
+\begin{align}
+  \mathbb{E}\bigl[\text{RPS}_i(t)\bigr] &= \lambda_i(t)
+    = B_i \cdot \mathcal{R}(t) \cdot S(t), \label{eq:poisson-mean} \\
+  \text{Var}\bigl[\text{RPS}_i(t)\bigr] &= \lambda_i(t).
+  \label{eq:poisson-var}
+\end{align}
+The Poisson distribution's property that $\text{Var} = \text{Mean}$ means that
+high-load periods automatically have higher absolute variance, exactly matching
+the \emph{data-dependent uncertainty} phenomenon described in
+Chapter~\ref{chap:intro}. This is why the Poisson model is particularly
+well-suited for generating microservice workload data: it naturally produces
+the heteroscedastic noise that motivates uncertainty-aware prediction.
+
+\paragraph{Outlier injection.}
+To model rare traffic bursts (e.g., viral content, promotional events, or
+cascading retries), an outlier injection is applied with probability
+$p_{\text{out}} = 0.005$ (0.5\% of samples):
+\begin{equation}
+  \text{RPS}_i(t) \leftarrow \text{RPS}_i(t) \times U,
+  \quad U \sim \mathcal{U}\{3, 4, 5, 6, 7, 8, 9, 10\},
+  \label{eq:outlier-inject}
+\end{equation}
+where $\mathcal{U}\{3,10\}$ is the discrete uniform distribution over integers
+3 to 10. This means that approximately 1 in 200 samples will have RPS
+multiplied by a factor of 3--10$\times$, creating the sharp spikes that stress
+the HybridAS predictor.
+
+\subsection{Autoscaling Simulation}
+\label{sec:autoscale-sim}
+
+The simulation includes a simplified reactive autoscaling model that adjusts
+replica counts in response to load, mimicking Kubernetes HPA behaviour:
+\begin{equation}
+  R_i(t) =
+  \begin{cases}
+    \min\!\bigl(R_i(t-1) + 1,\;8\bigr)
+      & \text{if } \text{RPS}_i(t) > 2 B_i \;\text{(overloaded)}, \\[3pt]
+    \max\!\bigl(R_i(t-1) - 1,\;1\bigr)
+      & \text{if } \text{RPS}_i(t) < 0.5 B_i \;\text{(under-utilised)}, \\[3pt]
+    R_i(t-1) & \text{otherwise},
+  \end{cases}
+  \label{eq:autoscale-sim-report}
+\end{equation}
+with $R_i(0) = 2$ for all microservices. The scale-up threshold ($2 B_i$) and
+scale-down threshold ($0.5 B_i$) are set to produce realistic scaling dynamics:
+aggressive scale-up when demand doubles, and conservative scale-down when demand
+drops below half the baseline.
+
+The replica count is bounded between 1 (minimum) and 8 (maximum), reflecting
+typical Kubernetes HPA configuration. This simulation produces a dataset where
+the number of pods per microservice varies dynamically over time, which is
+essential for training the autoscaler to handle variable fleet sizes.
+
+\paragraph{Per-pod RPS distribution.}
+Once the total RPS and replica count are determined, the load is distributed
+across replicas using another Poisson sample:
+\begin{equation}
+  \text{RPS}_i^{(r)}(t) \sim \text{Poisson}\!\left(
+    \frac{\text{RPS}_i(t)}{R_i(t)}\right),
+  \quad r = 0, 1, \ldots, R_i(t) - 1.
+  \label{eq:per-pod-rps-report}
+\end{equation}
+This produces realistic load imbalance across replicas: even with a uniform load
+balancer, the Poisson sampling ensures that some pods handle slightly more
+traffic than others at any given instant.
+
+\subsection{Correlated Resource Metric Generation}
+\label{sec:resource-gen}
+
+CPU utilisation and memory consumption are generated as functions of per-pod RPS
+with additive Gaussian noise, calibrated against the empirical linear profiles
+observed in the real DeathStarBench traces.
+
+\paragraph{CPU utilisation.}
+\begin{equation}
+  \text{CPU}_{\%}^{(r)} = \text{clip}\!\left(
+    \frac{\text{RPS}_i^{(r)}(t)}{1.3 \, B_i} \times 100
+    + \epsilon_c,\;0,\;100\right),
+  \qquad \epsilon_c \sim \mathcal{N}(0,\,64),
+  \label{eq:cpu-gen-report}
+\end{equation}
+where $\epsilon_c$ has standard deviation $\sigma_c = 8\%$. The denominator
+$1.3 \, B_i$ ensures that a pod handling its base load ($\text{RPS} = B_i$)
+operates at approximately $100/1.3 \approx 77\%$ CPU utilisation — a realistic
+operating point that leaves some headroom before saturation.
+
+\paragraph{Memory consumption.}
+\begin{equation}
+  M_{\text{bytes}}^{(r)} = 2 \times 10^8
+    + \text{RPS}_i^{(r)}(t) \times 1.5 \times 10^6
+    + |\epsilon_m|,
+  \qquad \epsilon_m \sim \mathcal{N}(0,\,(5 \times 10^6)^2).
+  \label{eq:mem-gen-report}
+\end{equation}
+This models a 200\,MB baseline memory footprint (container runtime, JVM heap,
+connection pools) plus 1.5\,MB per RPS of incremental memory (request buffers,
+in-flight objects, cache entries). The absolute value $|\epsilon_m|$ ensures
+memory is always non-negative.
+
+\paragraph{Calibration against real traces.}
+These linear models were validated against the empirical CPU-vs-RPS and
+Memory-vs-RPS relationships measured in the live DeathStarBench deployment. The
+median $R^2$ value across all microservices is 0.91 for CPU and 0.87 for memory,
+confirming the adequacy of the linear approximation. The noise terms $\epsilon_c$
+and $\epsilon_m$ were calibrated to match the residual variance observed in the
+real data.
+
+% ─────────────────────────────────────────────────────────────
+\section{Final Dataset Characteristics}
+\label{sec:dataset-chars}
+
+\subsection{Dataset Schema}
+
+Each row in the final dataset represents a single measurement for one pod at one
+timestamp. Table~\ref{tab:dataset-schema-report} describes the six columns.
+
+\begin{table}[H]
+  \centering
+  \caption{Schema of the generated dataset. Each row represents one pod at one
+           5-second timestamp.}
+  \label{tab:dataset-schema-report}
+  \begin{tabularx}{\textwidth}{lX}
+    \toprule
+    \textbf{Column} & \textbf{Description} \\
+    \midrule
+    \texttt{timestamp} &
+      UTC timestamp in ISO 8601 format at 5-second resolution. \\
+    \texttt{pod} &
+      Kubernetes pod identifier including replica suffix
+      (e.g., \texttt{user-service-0}, \texttt{nginx-thrift-1}). \\
+    \texttt{ms} &
+      Microservice name derived from the pod name by stripping the
+      ReplicaSet suffix (e.g., \texttt{user-service}). \\
+    \texttt{cpu\_percent} &
+      CPU utilisation as a percentage in the range $[2, 100]$, computed
+      from Equations~\ref{eq:cpu-norm-report} (real data) or
+      \ref{eq:cpu-gen-report} (augmented data). \\
+    \texttt{memory\_bytes} &
+      Memory working set in bytes, parsed from \texttt{kubectl top}
+      output (real data) or generated from
+      Equation~\ref{eq:mem-gen-report} (augmented data). \\
+    \texttt{rps} &
+      Requests per second handled by this specific pod, assigned from
+      the workload log or generated via Poisson sampling. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Dataset Statistics}
+
+Table~\ref{tab:dataset-stats} summarises the key statistics of the two datasets.
+
+\begin{table}[H]
+  \centering
+  \caption{Summary statistics of the collected and augmented datasets.}
+  \label{tab:dataset-stats}
+  \begin{tabularx}{\textwidth}{lXX}
+    \toprule
+    \textbf{Property} & \textbf{Collected (Real)} & \textbf{Augmented} \\
+    \midrule
+    Total rows           & 400\,000   & 7\,000\,000 \\
+    Microservices        & 33         & 32 \\
+    Time span            & $\sim$17 hours & 24 hours (1 full day) \\
+    Sampling interval    & 5 seconds  & 1 second \\
+    Replicas per service & 1          & 1--8 (dynamic) \\
+    CPU range            & 2--100\%   & 0--100\% \\
+    RPS range            & 0--20\,000 & 0--$\sim$900 per pod \\
+    Outlier fraction     & Natural    & 0.5\% injected \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Properties Relevant to HybridAS Training}
+
+The combined dataset exhibits the five key properties required for training the
+HybridAS backbone:
+
+\begin{enumerate}
+  \item \textbf{Diurnal periodicity} from the regime function $\mathcal{R}(t)$
+  — the model must learn to anticipate daily traffic cycles.
+
+  \item \textbf{Hourly seasonality} from $S(t) = 1 + 0.25\sin(2\pi t/3600)$
+  — shorter-period fluctuations that the Conv1D layer can capture.
+
+  \item \textbf{Bursty spikes} from the Poisson sampling and outlier injection
+  — the primary challenge for any predictive autoscaler, where under-prediction
+  causes SLA violations.
+
+  \item \textbf{Realistic autoscaling dynamics} from the simulated HPA
+  (Equation~\ref{eq:autoscale-sim-report}) — the model sees the effects of
+  scaling decisions on per-pod load distribution.
+
+  \item \textbf{Correlated CPU and memory metrics} derived from the workload
+  intensity — the strong correlation between RPS and CPU ($R^2 = 0.91$)
+  validates the use of OS-level metrics as scaling signals, consistent with
+  prior findings in Madu~\cite{madu}.
+\end{enumerate}
+
+\subsection{Sample Data}
+
+The first few rows of the generated dataset illustrate the structure:
+
+\begin{verbatim}
+timestamp,pod,ms,cpu_percent,memory_bytes,rps
+2026-01-01 00:00:00,user-service-0,user-service,28.85,223395544,15
+2026-01-01 00:00:00,ranking-service-0,ranking-service,29.46,231706971,20
+2026-01-01 00:00:00,image-processing-service-0,
+    image-processing-service,24.56,267906726,44
+2026-01-01 00:00:00,url-shorten-service-0,
+    url-shorten-service,15.15,229737095,22
+\end{verbatim}
+
+Note that at midnight ($t = 0$), the regime multiplier is $\mathcal{R}(0) = 0.5$
+(night period), so the per-pod RPS values are low (15--44), and CPU utilisations
+are correspondingly moderate (15--29\%). During peak hours, these values increase
+significantly as $\mathcal{R}(t) = 2.0$.

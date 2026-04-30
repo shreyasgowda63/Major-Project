@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__claude_ai_Atlassian__getConfluencePage",
+      "Bash(mkdir -p /Users/shreyas.gowda1/Downloads/MP_FINAL_zip/figures)",
+      "Bash(cp /Users/shreyas.gowda1/Downloads/MP_FINAL_zip/deathstarbench-repo/mediaMicroservices/assets/media_microservices_architecture.png /Users/shreyas.gowda1/Downloads/MP_FINAL_zip/figures/)",
+      "Bash(ls:*)"
+    ]
+  }
+}

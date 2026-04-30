@@ -1,0 +1,169 @@
+% Standalone TikZ diagram — compile separately OR paste the tikzpicture
+% block directly into your report (requires \usepackage{tikz} and
+% \usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc})
+
+% To use INSIDE your report, just copy everything between
+% \begin{tikzpicture} ... \end{tikzpicture} into a figure environment.
+
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+
+\begin{document}
+\begin{tikzpicture}[
+    % Node styles
+    service/.style={
+      rectangle, rounded corners=3pt, draw=#1!70!black, fill=#1!15,
+      minimum width=2.4cm, minimum height=0.75cm,
+      font=\sffamily\scriptsize, align=center, line width=0.6pt
+    },
+    service/.default=blue,
+    datastore/.style={
+      cylinder, draw=#1!70!black, fill=#1!15, shape border rotate=90,
+      aspect=0.25, minimum width=1.1cm, minimum height=0.7cm,
+      font=\sffamily\tiny, align=center, line width=0.6pt
+    },
+    datastore/.default=orange,
+    user/.style={
+      circle, draw=black, fill=gray!10, minimum size=0.8cm,
+      font=\sffamily\scriptsize
+    },
+    arr/.style={
+      -{Stealth[length=2pt,width=2pt]}, line width=0.5pt, #1
+    },
+    arr/.default=black!70,
+    groupbox/.style={
+      rounded corners=5pt, draw=#1!50, fill=#1!5,
+      line width=0.4pt, dashed
+    },
+    grouplabel/.style={
+      font=\sffamily\tiny\bfseries, #1
+    },
+  ]
+
+  % ── User / Client ──
+  \node[user] (client) at (0, 0) {User};
+
+  % ── Nginx front-end ──
+  \node[service=teal, minimum width=3cm, minimum height=0.9cm]
+    (nginx) at (0, -1.5) {\textbf{nginx-web-server}\\(front-end proxy)};
+
+  % ── Tier 1: Core composition services ──
+  \node[service=blue] (compose) at (0, -3.3)
+    {ComposeReview\\Service};
+  \node[service=blue] (uniqueid) at (-4.2, -3.3)
+    {UniqueId\\Service};
+  \node[service=blue] (text) at (4.2, -3.3)
+    {Text\\Service};
+
+  % ── Tier 2: Entity services ──
+  \node[service=violet] (user-svc) at (-5, -5.2)
+    {User\\Service};
+  \node[service=violet] (movieid) at (-2, -5.2)
+    {MovieId\\Service};
+  \node[service=violet] (rating) at (2, -5.2)
+    {Rating\\Service};
+  \node[service=violet] (movieinfo) at (5, -5.2)
+    {MovieInfo\\Service};
+
+  % ── Tier 3: Review storage services ──
+  \node[service=green!60!black] (reviewstor) at (-2.5, -7.2)
+    {ReviewStorage\\Service};
+  \node[service=green!60!black] (userrev) at (1.2, -7.2)
+    {UserReview\\Service};
+  \node[service=green!60!black] (movierev) at (5, -7.2)
+    {MovieReview\\Service};
+
+  % ── Tier 4: Page/Plot services ──
+  \node[service=cyan!70!black] (page) at (-5, -7.2)
+    {Page\\Service};
+  \node[service=cyan!70!black] (plot) at (3.5, -1.5)
+    {Plot\\Service};
+  \node[service=cyan!70!black] (castinfo) at (-3.5, -1.5)
+    {CastInfo\\Service};
+
+  % ── Data stores ──
+  \node[datastore=orange] (mongo1) at (-5, -9)
+    {MongoDB};
+  \node[datastore=orange] (mongo2) at (-2.5, -9)
+    {MongoDB};
+  \node[datastore=red!70!black] (redis1) at (0, -9)
+    {Redis};
+  \node[datastore=orange] (mongo3) at (2.5, -9)
+    {MongoDB};
+  \node[datastore=red!70!black] (redis2) at (5, -9)
+    {Redis};
+  \node[datastore=purple] (memcache1) at (-3.5, -3)
+    {Memcached};
+  \node[datastore=purple] (memcache2) at (6.5, -5.2)
+    {Memcached};
+
+  % ── Arrows: Client → Nginx ──
+  \draw[arr, line width=1pt] (client) -- (nginx)
+    node[midway, right, font=\sffamily\tiny] {HTTP};
+
+  % ── Nginx → services ──
+  \draw[arr] (nginx) -- (compose);
+  \draw[arr] (nginx) -- (castinfo);
+  \draw[arr] (nginx) -- (plot);
+  \draw[arr=blue!50] (nginx) -- (uniqueid);
+  \draw[arr=blue!50] (nginx) -- (text);
+
+  % ── Compose → entity services ──
+  \draw[arr] (compose) -- (user-svc)
+    node[midway, above, font=\sffamily\tiny, sloped] {UploadUserId};
+  \draw[arr] (compose) -- (movieid)
+    node[midway, left, font=\sffamily\tiny] {UploadMovieId};
+  \draw[arr] (compose) -- (rating)
+    node[midway, right, font=\sffamily\tiny] {UploadRating};
+  \draw[arr] (compose) -- (uniqueid);
+  \draw[arr] (compose) -- (text);
+
+  % ── Compose → review storage ──
+  \draw[arr=green!60!black] (compose) -- (reviewstor)
+    node[midway, left, font=\sffamily\tiny, sloped] {StoreReview};
+  \draw[arr=green!60!black] (compose) -- (userrev);
+  \draw[arr=green!60!black] (compose) -- (movierev);
+
+  % ── Entity services → data stores ──
+  \draw[arr=orange!70] (user-svc) -- (mongo1);
+  \draw[arr=orange!70] (reviewstor) -- (mongo2);
+  \draw[arr=red!60] (rating) -- (redis1);
+  \draw[arr=orange!70] (userrev) -- (mongo3);
+  \draw[arr=red!60] (movierev) -- (redis2);
+  \draw[arr=purple!60] (movieinfo) -- (memcache2);
+
+  % ── MovieInfo connections ──
+  \draw[arr] (page) -- (movieinfo);
+  \draw[arr] (page) -- (reviewstor);
+
+  % ── Group boxes ──
+  \begin{pgfonlayer}{background}
+    \node[groupbox=blue, fit=(compose)(uniqueid)(text),
+          inner sep=6pt, label={[grouplabel=blue!70]above:
+          \footnotesize Composition Layer}] {};
+    \node[groupbox=violet, fit=(user-svc)(movieid)(rating)(movieinfo),
+          inner sep=6pt, label={[grouplabel=violet!70]above:
+          \footnotesize Entity Services}] {};
+    \node[groupbox=green!60!black,
+          fit=(reviewstor)(userrev)(movierev)(page),
+          inner sep=6pt, label={[grouplabel=green!60!black]below left:
+          \footnotesize Storage Services}] {};
+    \node[groupbox=orange,
+          fit=(mongo1)(mongo2)(redis1)(mongo3)(redis2),
+          inner sep=8pt, label={[grouplabel=orange!70]below:
+          \footnotesize Data Stores (MongoDB / Redis)}] {};
+  \end{pgfonlayer}
+
+  % ── Legend ──
+  \node[anchor=north west, font=\sffamily\tiny, text width=3cm]
+    at (-6.5, -0.2) {
+      \textbf{HTTP endpoints:}\\
+      /wrk2-api/review/compose\\
+      /wrk2-api/user/register\\
+      /wrk2-api/movie/register\\
+      /wrk2-api/movie-info/write
+    };
+
+\end{tikzpicture}
+\end{document}

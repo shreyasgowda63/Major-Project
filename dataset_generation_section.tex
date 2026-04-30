@@ -1,0 +1,3302 @@
+\documentclass[12pt,a4paper]{report}
+% \documentclass[12pt,twoside,openright]{book}
+% -----------------------------------------------------------------------------
+% Packages
+% -----------------------------------------------------------------------------
+% \usepackage[a4paper,
+%             inner=1.5in,
+%             outer=1in,
+%             top=1in,
+%             bottom=1in,
+%             bindingoffset=0.5in]{geometry}
+% \usepackage{fancyhdr}
+% \pagestyle{fancy}
+
+% \fancyhf{}
+
+% % Left page (even)
+% \fancyhead[LE]{\leftmark}   % chapter name
+
+% % Right page (odd)
+% \fancyhead[RO]{\rightmark}  % section name
+
+% \fancyfoot[C]{\thepage}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{ragged2e}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{titlesec}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{placeins}
+\usepackage{float}
+\usepackage{chngcntr}
+\usepackage[hidelinks]{hyperref}
+
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+\renewcommand{\thefigure}{\arabic{figure}}
+\renewcommand{\thetable}{\arabic{table}}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue,
+    filecolor=magenta,
+    pdfborder={0 0 0},
+    linktocpage=true,
+    pdfstartview=FitH,
+    bookmarksopen=true,
+    bookmarksnumbered=true
+}
+
+% -----------------------------------------------------------------------------
+% Formatting
+% -----------------------------------------------------------------------------
+\setstretch{1.2}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+\titleformat{\chapter}[hang]{\normalfont\huge\bfseries}{\thechapter\hspace{1em}}{0pt}{}
+\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
+\graphicspath{{figures/}}
+
+% =============================================================================
+\begin{document}
+
+% =============================================================================
+% TITLE PAGE
+% =============================================================================
+\begin{titlepage}
+\centering
+
+\vspace*{-1cm}
+{\LARGE \textbf{Predictive Autoscaling of Microservices using\\[0.3cm]
+Hybrid Deep Learning with Uncertainty Awareness}}\\[1cm]
+
+{\large CS402 - Major Project Report}\\[0.5cm]
+
+{\emph{Submitted in partial fulfillment of the requirements for the degree of}}\\[0.3cm]
+{\large \textbf{Bachelor of Technology in Computer Science and Engineering}}\\[0.6cm]
+
+{\emph{by}}\\[0.4cm]
+{\Large \textbf{D Pramod Chaitanya (221CS235)}}\\[0.2cm]
+{\Large \textbf{Akshay LB (221CS205)}}\\[0.2cm]
+{\Large \textbf{Shreyas Gowda P (221CS247)}}\\[1cm]
+
+{\emph{under the guidance of}}\\[0.4cm]
+{\Large \textbf{Dr. Annappa B}}\\[0.9cm]
+
+\vfill
+\vspace*{-2cm}
+\includegraphics[width=0.45\textwidth]{images/nitk_logo.png}\\[0.5cm]
+
+{\large \textbf{DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING}}\\[0.4cm]
+{\large \textbf{NATIONAL INSTITUTE OF TECHNOLOGY KARNATAKA,}}\\[0.15cm]
+{\large \textbf{SURATHKAL, MANGALORE - 575025}}\\[0.4cm]
+
+{\large May, 2025}
+
+\vspace*{0.3cm}
+\end{titlepage}
+
+% =============================================================================
+% DECLARATION
+% =============================================================================
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width=1pt]
+    ($(current page.north west) + (2cm,-2cm)$)
+      rectangle
+    ($(current page.south east) + (-2cm,2cm)$);
+\end{tikzpicture}
+
+\begin{center}
+    \textbf{\large DECLARATION}
+\end{center}
+
+\vspace{1cm}
+\setstretch{1.3}
+\justify
+
+We hereby declare that the Major Project Work Report entitled
+\textbf{``Predictive Autoscaling of Microservices using Hybrid Deep Learning with
+Uncertainty Awareness''}, being submitted to the \textbf{National Institute of
+Technology Karnataka, Surathkal}, for the award of the Degree of
+\textbf{Bachelor of Technology} in \textbf{Computer Science and Engineering},
+is a \textit{bona fide report of the work carried out by us}. The material
+contained in this Major Project Report has not been submitted to any University
+or Institution for the award of any degree.
+
+\vspace{1.5cm}
+
+\begin{flushleft}
+\textbf{221CS235, D Pramod Chaitanya}\\[0.3cm]
+\textbf{221CS205, Akshay LB}\\[0.3cm]
+\textbf{221CS247, Shreyas Gowda P}\\[0.3cm]
+\textbf{Department of Computer Science and Engineering}
+\end{flushleft}
+
+\vspace{1.5cm}
+
+\begin{flushleft}
+\textbf{Place:} NITK, Surathkal\\
+\textbf{Date:} \underline{\hspace{3cm}}
+\end{flushleft}
+
+\newpage
+
+% =============================================================================
+% CERTIFICATE
+% =============================================================================
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width=1pt]
+    ($(current page.north west) + (2cm,-2cm)$)
+      rectangle
+    ($(current page.south east) + (-2cm,2cm)$);
+\end{tikzpicture}
+
+\begin{center}
+    \textbf{\large CERTIFICATE}
+\end{center}
+
+\vspace{1cm}
+\setstretch{1.3}
+\justify
+
+This is to certify that the Major Project Work Report entitled
+\textbf{``Predictive Autoscaling of Microservices using Hybrid Deep Learning with
+Uncertainty Awareness''} submitted by:
+
+\vspace{0.5cm}
+
+\begin{tabular}{l l l}
+\textbf{Sl. No.} & \textbf{Register Number} & \textbf{Name of Student} \\
+1. & 221CS235 & D Pramod Chaitanya \\
+2. & 221CS205 & Akshay LB \\
+3. & 221CS247 & Shreyas Gowda P \\
+\end{tabular}
+
+\vspace{0.8cm}
+
+as the record of the work carried out by them, is \textit{accepted as the Major
+Project Work Report submission} in partial fulfillment of the requirements for
+the award of the degree of \textbf{Bachelor of Technology} in
+\textbf{Computer Science and Engineering}.
+
+\vspace{2cm}
+\begin{flushleft}
+\textbf{Guide:}\\[0.15cm]
+\textbf{Dr. Annappa B}\\
+Department of Computer Science and Engineering,\\
+NITK, Surathkal.
+
+\vspace{2cm}
+
+\textbf{Chairman - DUGC}\\[0.15cm]
+\textbf{[Dr . B. R Chandravarkar]}\\
+Department of Computer Science and Engineering,\\
+NITK, Surathkal.
+\end{flushleft}
+
+\newpage
+
+% =============================================================================
+% ACKNOWLEDGEMENT
+% =============================================================================
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width=1pt]
+    ($(current page.north west) + (2cm,-2cm)$)
+      rectangle
+    ($(current page.south east) + (-2cm,2cm)$);
+\end{tikzpicture}
+
+\begin{center}
+    \textbf{\large ACKNOWLEDGEMENT}
+\end{center}
+
+\vspace{1cm}
+\setstretch{1.3}
+\justify
+
+We would like to express our sincere gratitude to our guide, \textbf{Dr. Annappa B},
+for his invaluable guidance, expertise, and encouragement throughout the course
+of this project. His deep insights, continuous support, and patient mentoring
+have been instrumental in shaping this work and enriching our understanding of
+the subject. We are truly grateful for the time, effort, and dedication he has
+invested in supervising our project.
+
+
+We are also indebted to the Head of the Department, \textbf{Dr. B. R. Chandavarkar}, for
+his support and encouragement throughout our academic journey. His visionary leadership
+and commitment to excellence have created a conducive environment for learning, research,
+and innovation in the department.
+
+
+We extend our heartfelt thanks to our mentor, \textbf{Naveen Kumar M R }, for his constant
+guidance, encouragement, and valuable suggestions throughout the course of this project.
+His mentorship played a vital role in shaping our ideas and successfully completing this
+work.
+
+We are also indebted to the Head of the Department and the faculty members of the
+\textbf{Department of Computer Science and Engineering, NITK Surathkal}, for
+their support, encouragement, and the academic environment that made this work
+possible. Their lectures and discussions have broadened our perspective and
+helped us approach the problem in a structured way.
+
+
+We extend our heartfelt thanks to our classmates and friends, whose motivation,
+helpful discussions, and constant support have been an important source of
+encouragement throughout this challenging yet rewarding journey. Their camaraderie
+and shared experiences have made this academic pursuit even more meaningful.
+
+\newpage
+
+% =============================================================================
+% ABSTRACT
+% =============================================================================
+\pagestyle{plain}
+\pagenumbering{roman}
+\setcounter{page}{1}
+\null
+\begin{center}\textbf{\large Abstract}\end{center}
+\vspace{0.8cm}
+\setstretch{1.2}\justify
+
+Microservice architectures are widely used in cloud-native systems due to their modularity and scalability, but they introduce complex operational challenges. Workload variations often propagate across dependent services, leading to sudden traffic spikes, increased latency, and service-level objective (SLO) violations. Reactive autoscalers such as the Kubernetes Horizontal Pod Autoscaler (HPA) respond only after resource pressure is observed, which is often too late for latency-sensitive applications.
+
+This project proposes \textbf{HybridAS}, a proactive autoscaling framework that predicts future workload demand and quantifies uncertainty using a shared deep-learning backbone. The model integrates \textbf{Conv1D}, \textbf{Bidirectional GRU}, and \textbf{stochastic multi-head attention}, and evaluates three uncertainty estimation methods: \textbf{Gaussian NLL}, \textbf{Monte Carlo Dropout}, and \textbf{Quantile Regression}. Using DeathStarBench traces, the system focuses on per-microservice request-rate forecasting, where uncertainty is leveraged to improve scaling decisions by balancing resource efficiency and reliability. Experimental results compare prediction accuracy and uncertainty quality across methods, providing insights into effective uncertainty-aware autoscaling strategies.
+
+\vspace{0.8cm}
+\textbf{Keywords:} Microservice Autoscaling, Proactive Scaling, Uncertainty
+Quantification, Conv1D, BiGRU, Attention, Gaussian NLL, Monte Carlo Dropout,
+Quantile Regression, DeathStarBench, Kubernetes.
+
+% =============================================================================
+% TABLE OF CONTENTS / FIGURES / TABLES
+% =============================================================================
+\newpage
+\tableofcontents
+\addcontentsline{toc}{chapter}{Abstract}
+\newpage
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Figures}
+\newpage
+\listoftables
+\addcontentsline{toc}{chapter}{List of Tables}
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% =============================================================================
+% CHAPTER 1: INTRODUCTION
+% =============================================================================
+\chapter{Introduction}
+\label{chap:intro}
+
+\section{Background}
+
+Cloud computing provides elastic access to compute, storage, and networking
+resources over a network, allowing applications to scale up or scale down as
+demand changes. In the cloud-native era, this elasticity is increasingly
+implemented through \emph{microservices}: an application is decomposed into many
+small services, each with a narrow responsibility and its own deployment unit.
+This design improves modularity, fault isolation, and independent release cycles,
+but it also increases the complexity of resource management because the services
+do not behave independently in practice.
+
+A user request often passes through several services before producing a final
+response. As a result, the workload of one microservice can be affected by
+upstream traffic, shared infrastructure, and the interaction between services in
+the call graph. The same traffic burst may therefore appear differently in
+different services, and the effects may arrive with delay. A resource manager
+that only reacts to the current state is frequently too late to prevent SLO
+violations in such an environment.
+
+Autoscaling is the mechanism that adjusts the number of running replicas, or the
+amount of provisioned resource, in response to demand. The main objective is to
+maintain service quality while avoiding over-provisioning. In Kubernetes, the
+HorizontalPodAutoscaler automatically updates workload resources such as
+Deployments or StatefulSets by periodically adjusting replica counts based on
+observed metrics such as CPU or memory utilisation, or custom metrics specified
+by the user. The control loop is intermittent rather than continuous, and the
+default sync period is 15 seconds, which means the scaler reacts after the load
+signal has already been observed. For latency-sensitive services, this delay can
+be enough to cause queue buildup and deadline misses. \cite{hpa}
+
+\section{Motivation}
+
+The motivation for this project comes from the mismatch between the behaviour of
+microservice traffic and the behaviour of classical reactive autoscalers. In many
+production systems, workload patterns exhibit two different characteristics at
+the same time. First, there is a slow-moving seasonal component caused by daily
+or weekly usage cycles. Second, there are abrupt spikes caused by cascaded
+requests, promotions, peak-hour usage, or changes in upstream microservices.
+Static heuristics and threshold-based scaling are designed for stable traffic and
+can fail badly when the workload changes quickly.
+
+The problem is not only prediction error, but also prediction uncertainty. A
+forecast may have the same average error over different intervals, yet the
+consequences of being wrong are not equal. Underestimating demand during a peak
+can produce immediate SLO violations, while overestimating demand during a quiet
+period wastes resources. The system therefore needs not only a point prediction,
+but also a measure of how reliable that prediction is. This requirement becomes
+especially important in microservices because the uncertainty in one service can
+be amplified as it propagates to dependent services.
+
+Recent work on microservice autoscaling has highlighted this challenge from
+different angles. FIRM shows that resource contention at a finer granularity can
+cause latency spikes even when conventional CPU-based autoscaling appears
+sufficient, and that online telemetry combined with machine learning can improve
+predictability. \cite{firm} Madu argues that workload uncertainty itself is a
+useful signal for proactive scaling, rather than a nuisance that should be
+ignored. \cite{madu} Graph-PHPA and GRAF further show that dependency structure
+can be exploited through graph-based models, while ProScale and OptScaler show
+that proactive decision making becomes more robust when it is combined with
+stronger control or optimization logic. \cite{graf,optscaler}
+
+\section{Problem Statement}
+
+The project addresses the following problem: given historical telemetry traces
+for each microservice, predict the future workload in a way that is accurate,
+stable, and uncertainty-aware, and use that prediction to support proactive
+autoscaling decisions.
+
+More concretely, the system must handle the following constraints.
+
+\begin{itemize}
+  \item \textbf{Fine-grained service-level behaviour.} Each microservice has its
+  own traffic profile, so a single global model is often too coarse. The
+  predictor must learn service-specific dynamics instead of assuming that all
+  services react identically to load.
+  \item \textbf{Temporal dependence.} Workload traces are not i.i.d. sequences.
+  Short-range spikes, long-range periodicity, and delayed effects all matter.
+  The model therefore needs to capture local transitions as well as broader
+  temporal patterns.
+  \item \textbf{Uncertainty awareness.} The system should not only predict the
+  next workload value, but also estimate how uncertain that prediction is. This
+  is important for deciding when to scale conservatively and when to avoid
+  unnecessary resource allocation.
+  \item \textbf{Practical deployability.} The method should be suitable for
+  modern container platforms such as Kubernetes and should remain compatible
+  with common telemetry sources such as CPU, memory, and request-rate traces.
+\end{itemize}
+
+\section{Objectives}
+
+The main objectives of the project are listed below.
+
+\begin{enumerate}
+  \item To study the behaviour of reactive and proactive autoscaling methods in
+  microservice environments.
+  \item To design a shared forecasting backbone that can capture both local and
+  long-range workload patterns.
+  \item To compare three uncertainty estimation strategies on the same backbone:
+  Gaussian NLL, Monte Carlo Dropout, and Quantile Regression.
+  \item To evaluate the extent to which uncertainty information can be used to
+  support safer and more efficient scaling decisions.
+  \item To prepare a report structure that matches the style and presentation
+  format of the sample report provided for reference.
+\end{enumerate}
+
+\section{Proposed High-Level Approach}
+
+HybridAS is designed as a two-stage framework. In the first stage, historical
+telemetry traces are cleaned, transformed, and converted into time windows. In
+the second stage, the shared deep-learning backbone consumes these windows and
+produces workload forecasts together with a measure of uncertainty.
+
+The backbone is intentionally hybrid. A convolutional layer is useful for local
+feature extraction because it can detect short spike patterns, sudden rises, and
+small oscillations in the trace. A bidirectional GRU then processes the temporal
+sequence in both directions, which helps the model retain longer contextual
+information. Finally, a stochastic attention module gives the model the ability
+to focus on the most informative time steps when producing a forecast. The
+resulting representation is then connected to one of the uncertainty heads.
+
+Each uncertainty head serves a different purpose. Gaussian NLL explicitly learns
+a distribution over the target and is therefore suitable when the forecast noise
+can be approximated by a Gaussian form. Monte Carlo Dropout treats dropout as a
+Bayesian approximation and estimates epistemic uncertainty by sampling the model
+multiple times at inference. Quantile Regression avoids distributional
+assumptions and directly predicts the lower, median, and upper ranges of the
+target distribution, which is useful when the workload is skewed or heavy-tailed.
+The three choices are complementary rather than redundant. Their comparison is
+therefore a central contribution of the project. \cite{gal2016,koenker1978}
+
+\section{Why Uncertainty Matters in Autoscaling}
+
+A point predictor tells the controller what workload is expected on average, but
+it does not tell the controller how strongly that estimate should be trusted.
+This matters because autoscaling decisions are asymmetric. Under-provisioning can
+cause service degradation, request drops, and cascading queueing effects. Slight
+over-provisioning, on the other hand, is usually less harmful but still affects
+efficiency. A good autoscaler therefore needs a prediction envelope, not only a
+single line.
+
+Uncertainty-aware forecasting makes it possible to adapt the scaling buffer to
+the risk level of the current interval. When the prediction interval is wide, the
+controller can keep additional capacity in reserve. When the prediction interval
+is narrow, the controller can reduce the buffer and avoid waste. This idea is
+especially relevant in microservice systems where load is highly dynamic and the
+cost of waiting for a reactive response is high.
+
+The broader uncertainty literature distinguishes between uncertainty caused by
+noise in the data and uncertainty caused by limited model knowledge. Kendall and
+Gal formalized this distinction as aleatoric and epistemic uncertainty. \cite{kendall2017}
+Monte Carlo Dropout is closely related to epistemic uncertainty because it uses
+stochastic forward passes to approximate a posterior over the network weights,
+while quantile regression is a direct way to describe the predictive spread
+without imposing a parametric distribution. These methods offer different views
+of the same forecasting problem and are therefore worth comparing in one system.
+
+% \section{Contribution Summary}
+
+% This report is organised around three main ideas.
+
+% \begin{enumerate}
+%   \item It studies microservice autoscaling as a workload prediction problem
+%   rather than only as a resource control problem.
+%   \item It introduces uncertainty as a first-class output of the predictor and
+%   not merely as a by-product of training.
+%   \item It compares three widely used uncertainty strategies on one common model
+%   backbone so that their strengths and trade-offs can be seen clearly.
+% \end{enumerate}
+
+\section{Report Organisation}
+
+Chapter 1 introduces the problem, motivation, and high-level approach.
+Chapter 2 surveys related work in reactive autoscaling, proactive prediction,
+graph-aware methods, and uncertainty estimation. The later chapters of the full
+report, which are not included in this extracted version, describe system design,
+implementation, experimentation, and results.
+
+% =============================================================================
+% CHAPTER 2: LITERATURE SURVEY
+% =============================================================================
+
+% =============================================================================
+% CHAPTER 2: LITERATURE SURVEY
+% =============================================================================
+\chapter{Literature Survey}
+\label{chap:litreview}
+
+The literature on microservice autoscaling can be grouped into four closely related themes: reactive autoscaling, fine-grained telemetry-driven resource management, proactive workload prediction for microservice chains, and uncertainty-aware forecasting. The works below were selected because they explain the same design pressures that motivate this project: workload bursts are local, cascading, and time-sensitive; a single service can trigger downstream overload; and point predictions alone are often not enough for safe scaling decisions.
+
+\section{Reactive Autoscaling and Kubernetes HPA}
+
+The most widely deployed autoscaling mechanism in production Kubernetes clusters is the Horizontal Pod Autoscaler (HPA). Its appeal is operational simplicity: the controller continuously observes a chosen metric, compares it to a target value, and adjusts the replica count. The official Kubernetes documentation describes the basic scaling rule as the ratio between the current metric value and the desired metric value:
+\begin{equation}
+\label{eq:hpa}
+\textit{desiredReplicas} =
+\left\lceil
+\textit{currentReplicas}
+\times
+\frac{\textit{currentMetricValue}}{\textit{desiredMetricValue}}
+\right\rceil.
+\end{equation}
+Kubernetes also notes that the HPA controller evaluates metrics periodically rather than continuously, applies downscale stabilization, and uses a default synchronization period of 15 seconds. \cite{hpa} In practice, this means that the controller reacts after the load change has already been observed, which is often too late for latency-sensitive microservices.
+
+This limitation is central to the autoscaling problem in cloud-native systems. Even if a service is eventually scaled correctly, the delay between overload detection, control-plane decision making, and container start-up can be longer than the application’s acceptable latency budget. This is why reactive schemes are usually sufficient for slowly varying workloads, but fragile for bursts and cascading spikes.
+
+% The pHPA paper illustrates this timing problem clearly. Its Figure~\ref{fig:phpa-delay} shows that instance creation time grows quickly as more pods are created at once, and that a traffic surge causes different autoscalers to diverge sharply in both instance count and end-to-end latency. \cite{phpa}
+
+
+
+The main lesson from the reactive literature is not that the HPA is ineffective in all situations, but that it is fundamentally limited by feedback delay. The controller can only react after a metric crosses a threshold, and the threshold itself must be tuned conservatively to avoid oscillation. This is precisely the gap addressed by predictive methods.
+
+\section{Fine-Grained Telemetry-Driven Resource Management}
+
+A second line of work focuses on diagnosing contention at a finer granularity than CPU utilization alone. FIRM is a representative example. It is an intelligent fine-grained resource management framework for SLO-oriented microservices that leverages online telemetry and machine learning to (i) detect and localize microservices causing SLO violations, (ii) identify low-level shared resources in contention, and (iii) mitigate the issue through dynamic reprovisioning. Across four microservice benchmarks, FIRM reports reductions in SLO violations of up to 16$\times$, reductions in requested CPU limit of up to 62\%, and improvements in tail latency of up to 11$\times$. \cite{firm}
+
+FIRM is relevant because it shows that the bottleneck in a microservice system is not always visible at the service level. A container may be under-provisioned not because the application is poorly scaled in a simple global sense, but because a lower-level resource such as memory bandwidth, cache, or another shared component is temporarily contended. This observation motivates more specific telemetry and more careful interpretation of performance counters.
+
+
+
+FIRM is not a workload forecaster in the same sense as this project, but it is an important predecessor because it argues for more informative telemetry and more localized control. In the context of our project, it reinforces the need to treat autoscaling as a prediction-and-risk problem rather than a simple thresholding exercise.
+
+\section{Proactive Prediction for Microservice Chains}
+
+The next step in the literature is to predict workload before the system is overloaded and then scale ahead of time. This changes the control problem from “react after overload” to “anticipate demand and provision in advance.”
+
+\subsection{pHPA: Proactive Autoscaling for Microservice Chains}
+
+pHPA is one of the early papers that makes the cascading nature of microservice traffic explicit. It notes that a request traverses a chain of services, so downstream services may only observe the burst after upstream services have already accumulated delay. pHPA therefore proactively allocates resources to the chain, and its evaluation shows reductions in 99th-percentile latency of up to 70\% and resource usage of up to 58\% compared with the commonly used Kubernetes autoscaler under traffic surges. \cite{phpa}
+
+The contribution of pHPA is important for two reasons. First, it shows that chain-aware scaling is more effective than scaling each service as if it were isolated. Second, it quantifies how instance creation time accumulates across the chain.
+% The figure in Figure~\ref{fig:phpa-delay} gives a concrete visual why the deepest services in a chain often react too late when scaling is purely reactive.
+
+\subsection{ProScale: Time-Varying Workload-Aware Forecasting}
+
+ProScale extends the proactive idea to edge microservices with time-varying workload. It forecasts the workload of each microservice per timeslot and then uses an online algorithm to determine instance counts and placement jointly. The main value of this line of work is that it treats each microservice separately instead of relying on a single coarse global forecast. \cite{proscale}
+
+This matters in real deployments because different services have different traffic intensities, different scaling sensitivity, and different bottlenecks. A service that looks stable in one part of the stack may still be a critical bottleneck in another. ProScale’s design supports this service-level view and therefore aligns closely with per-microservice forecasting.
+
+\subsection{Madu: Workload Learning with Data-Dependent Uncertainty}
+
+Madu \cite{madu2022} is a highly relevant base paper for this project because it introduces uncertainty-aware microservice autoscaling in a principled way. The central idea of the paper is that microservice workload prediction should not only estimate the expected future demand, but should also learn how uncertain that prediction is. This is important because microservice traffic is not uniformly predictable across time. The paper shows that workloads often follow periodic patterns, but peak traffic can have much larger variance than low-load periods. As a result, two time intervals with the same predicted mean workload may require different scaling decisions depending on how uncertain the forecast is. This observation directly motivates uncertainty-aware autoscaling rather than simple point prediction.
+
+The paper also explains why microservice autoscaling is fundamentally harder than scaling monolithic applications. In a microservice environment, requests travel through long and changing dependency chains, and the same microservice may be shared across multiple online services. Because of this dynamic and multiplexed structure, graph-based approaches can become difficult to train and expensive to maintain in practice. Madu therefore avoids explicitly modeling the full dependency graph and instead predicts the workload of each microservice independently. This design choice is useful because it reduces complexity while still capturing the behavior that matters for container scaling.
+
+From a modeling perspective, Madu formulates the workload as a mean term plus an uncertainty term:
+\[
+X_t^D = f(X_t^E) + \epsilon \cdot \sigma(X_t^E), \qquad \epsilon \sim \mathcal{N}(0,1).
+\]
+Here, \(f(X_t^E)\) represents the predicted mean workload and \(\sigma(X_t^E)\) represents the data-dependent uncertainty. By training the model using a likelihood-based loss, the system learns both the expected workload and the variance together. The paper further improves prediction by using stochastic attention, so that the model can pay more attention to bursty workload patterns. This is especially helpful for peak demand, where ordinary deterministic models often underestimate the load.
+
+Another important contribution of Madu is its use of OS-level performance metrics for scaling. The paper shows that CPU and memory utilization are more strongly correlated with microservice workload than response time, which can be distorted by downstream delays. Based on this observation, Madu uses simple linear regression models to estimate CPU and memory usage from the predicted workload. The autoscaler then computes the number of containers required so that utilization remains below predefined thresholds. This makes the system proactive: it scales before overload happens, rather than reacting after the service is already stressed.
+
+The evaluation in the paper demonstrates that this approach is effective in practice. Madu achieves an average prediction accuracy of 92.3\% on Alibaba microservice traces, and the full system reduces resource usage by 1.7$\times$ compared with reactive solutions while also lowering end-to-end latency by 50\%. These results show that uncertainty-aware workload learning can improve both efficiency and service quality. In the context of this project, Madu serves as the main conceptual baseline, and our work extends this idea by comparing multiple uncertainty heads on a shared backbone so that the effect of the uncertainty estimator can be studied more clearly.
+
+\begin{table}[H]
+\centering
+\caption{How representative proactive approaches differ.}
+\label{tab:proactive-comparison}
+\begin{tabularx}{\textwidth}{lXXX}
+\toprule
+\textbf{Work} & \textbf{Prediction unit} & \textbf{Topology awareness} & \textbf{Key emphasis} \\
+\midrule
+pHPA \cite{phpa} & Microservice chain & Implicit chain effect & Cascade avoidance \\
+ProScale \cite{proscale} & Individual microservice & Deployment-aware & Online instance and placement choice \\
+Madu \cite{madu} & Individual microservice & Avoids explicit dynamic graph modelling & Uncertainty-aware forecasting \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Graph-Aware Resource Allocation}
+
+A separate branch of the literature argues that autoscaling should not only look at time series, but also at the dependency structure of the microservice application. This is because a service’s demand is often shaped by upstream services, tracing relations, and the architecture of the request graph.
+
+\subsection{GRAF: Graph Neural Network Based Proactive Allocation}
+
+GRAF is a graph neural network-based proactive resource allocation framework designed to minimize total CPU resources while satisfying latency SLOs. It leverages front-end workload, distributed tracing data, and machine learning to estimate how traffic changes propagate through the system. The paper reports that GRAF can save up to 19\% of total CPU resources compared with a fine-tuned autoscaler, and under traffic surge it can use 36\% fewer resources while achieving up to 2.6$\times$ faster tail latency. \cite{graf}
+
+The significance of GRAF is that it treats the microservice deployment as a graph-structured system rather than an independent set of time series. That assumption is more realistic for systems where the same user request fans out through multiple dependencies. GRAF’s design also aligns with the broader idea that autoscaling should be informed by both workload and structure.
+
+\subsection{Graph-PHPA: LSTM-GNN Based Proactive Scaling}
+Graph-PHPA combines temporal prediction and graph-based dependency modeling for microservice autoscaling. In the notation used by the paper, \(a_i^{(t)}\) denotes the observed value for the \(i\)-th component at time \(t\), and \(\hat{a}_i^{(t+1)}\) denotes the predicted value for the next time step. The predictor is trained by minimizing the squared difference between the true next-step value and the predicted value:
+\[
+\psi^* = \arg\min_{\psi} \sum_{t=k}^{T-1}
+\left(a_i^{(t+1)} - \hat{a}_i^{(t+1)}\right)^2,
+\qquad
+\hat{a}_i^{(t+1)} = \psi\!\left(a_i^{(t-k+2)}, \ldots, a_i^{(t)}\right).
+\]
+Here, \(\psi\) is the forecasting function, \(k\) is the input window length, and \(T\) is the total number of time steps. For the graph component, the layer-wise graph convolution update is written as
+\[
+H^{(l+1)} = \sigma\!\left(\bar{D}^{-1/2}\tilde{A}\bar{D}^{-1/2}H^{(l)}W^{(l)}\right).
+\]
+In this expression, \(H^{(l)}\) is the hidden representation at layer \(l\), \(\tilde{A}\) is the adjacency matrix with self-loops, \(\bar{D}\) is the corresponding degree matrix, \(W^{(l)}\) is the trainable weight matrix at layer \(l\), and \(\sigma(\cdot)\) is the non-linear activation function.
+
+% Graph-PHPA is relevant to this project because it shows how a multi-stage predictor can combine temporal modeling with structural information from a microservice graph. At the same time, it also highlights the extra complexity introduced by graph-based dependency modeling, which is one reason why uncertainty-aware per-microservice prediction remains attractive for practical autoscaling.
+% Graph-PHPA is particularly useful for understanding the mathematical form of graph-aware autoscaling. The paper proposes a two-stage method: an LSTM predicts future workload, and a GCN predicts the resource requirement from graph-structured service features. The workload predictor is written as a standard sequence regression objective:
+% \begin{equation}
+% \label{eq:graphphpa-lstm}
+% \psi^\star
+% =
+% \arg\min_{\psi}
+% \sum_{t=k}^{T-1}
+% \left(
+% a_i^{(t+1)} - \hat{a}_i^{(t+1)}
+% \right)^2,
+% \qquad
+% \hat{a}_i^{(t+1)} = \psi\!\left(a_i^{(t-k+2)},\ldots,a_i^{(t)}\right).
+% \end{equation}
+% For the graph component, the layer-wise GCN update is expressed as
+% \begin{equation}
+% \label{eq:graphphpa-gcn}
+% H^{(l+1)}
+% =
+% \sigma\!\left(
+% \tilde{D}^{-1/2}\tilde{A}\tilde{D}^{-1/2} H^{(l)} W^{(l)}
+% \right).
+% \end{equation}
+Graph-PHPA then predicts both workload and resource usage, using the latter to decide the number of pods required for the next interval. \cite{graphphpa}
+
+The paper is useful for this project because it shows how a multi-stage predictor can combine sequence modelling and graph representation learning. It also provides a clear example of how a microservice predictor can be trained in a modular, plug-and-play way. \cite{graphphpa}
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.82\textwidth]{graphphpa_plots.png}
+%     \caption{Workload prediction and vCPU prediction in Graph-PHPA. The figure illustrates that graph-aware prediction can closely track the observed workload and the corresponding resource demand.}
+%     \label{fig:graphphpa-plots}
+% \end{figure}
+
+\subsection{Why Graph Models Help, and Where They Still Fall Short}
+
+Graph-based methods help because they encode interactions between services that are invisible in a pure time-series view. However, they also introduce a dependency on topology quality. If the graph changes often, or if service discovery and routing change faster than the model can adapt, then graph-based reasoning can become less reliable. This is why graph-aware methods are valuable, but not always sufficient alone.
+
+Our project does not assume that graph structure is always available or always stationary. Instead, it focuses on workload forecasting and uncertainty estimation using telemetry that is more broadly available, while still being compatible with graph-aware extensions in future work.
+
+\section{Collaborative Proactive-Reactive Autoscaling}
+
+Recent work has also shown that combining proactive and reactive modules can improve robustness, provided the two parts are integrated carefully. The problem with many earlier hybrid systems is that the proactive and reactive components are designed independently and may produce conflicting decisions.
+
+OptScaler addresses this by introducing a collaborative framework that connects a proactive module, a reactive module, and an optimization module. The proactive module forecasts future workloads, the reactive module updates the estimator from real-time feedback, and the optimization module produces a scaling plan under practical constraints. The paper explicitly uses model predictive control (MPC) and chance constraints to improve robustness, and reports over 36\% fewer SLO violations compared with prevalent reactive, proactive, or hybrid autoscalers. \cite{optscaler}
+
+The paper is relevant to this project because it shows that uncertainty and prediction horizon both matter in autoscaling. A point forecast is not enough if the controller cannot account for risk, and a reactive correction is not enough if the system has already violated the SLA by the time the correction arrives. \cite{optscaler}
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=\textwidth]{optscaler_framework.png}
+%     \caption{Periodic workloads and collaborative architecture in OptScaler. The figure shows both the workload regularity exploited by the proactive module and the MPC-based flowchart that combines proactive prediction with reactive feedback.}
+%     \label{fig:optscaler-framework}
+% \end{figure}
+
+\section{Uncertainty Quantification for Forecasting}
+
+The uncertainty literature is the most directly connected to the present project because our core design choice is to compare multiple uncertainty heads on the same forecasting backbone. The goal is to understand not only which model predicts best on average, but also which one produces the most useful uncertainty signal for scaling.
+
+\subsection{Gaussian Negative Log-Likelihood}
+
+Gaussian Negative Log-Likelihood (NLL) is a common way to predict both mean and variance. If the model outputs a mean \(\mu\) and standard deviation \(\sigma\), the loss for one sample can be written as
+\begin{equation}
+\label{eq:gaussian-nll}
+\mathcal{L}_{\mathrm{NLL}}
+=
+\frac{1}{2}\log(\sigma^2)
++
+\frac{(y-\mu)^2}{2\sigma^2}.
+\end{equation}
+
+\textbf{Where:}
+\begin{itemize}
+    \item \(y\): ground-truth target value (actual workload)
+    \item \(\mu\): predicted mean of the target variable
+    \item \(\sigma\): predicted standard deviation (uncertainty)
+    \item \(\mathcal{L}_{\mathrm{NLL}}\): loss value for a single data point
+\end{itemize}
+
+This loss encourages the model to increase uncertainty when the data is noisy and to reduce uncertainty when the prediction is reliable. In the autoscaling setting, that matters because a period of peak traffic often has both larger variance and larger operational risk. Madu uses this idea to model data-dependent uncertainty in microservice workloads. \cite{madu}
+
+\subsection{Monte Carlo Dropout}
+
+Monte Carlo Dropout approximates Bayesian inference by keeping dropout active during inference. If the model is evaluated \(T\) times with dropout masks sampled independently, then the predictive mean is
+\begin{equation}
+\label{eq:mc-mean}
+\hat{y}
+=
+\frac{1}{T}\sum_{t=1}^{T} f_{\omega_t}(x),
+\end{equation}
+
+and the predictive variance can be estimated from the sample spread:
+\begin{equation}
+\label{eq:mc-var}
+\widehat{\mathrm{Var}}(y)
+=
+\frac{1}{T}\sum_{t=1}^{T} f_{\omega_t}(x)^2
+-
+\hat{y}^{\,2}.
+\end{equation}
+
+\textbf{Where:}
+\begin{itemize}
+    \item \(x\): input feature vector (e.g., past workload sequence)
+    \item \(f_{\omega_t}(x)\): model prediction using dropout mask \(\omega_t\)
+    \item \(\omega_t\): randomly sampled dropout configuration at iteration \(t\)
+    \item \(T\): number of stochastic forward passes
+    \item \(\hat{y}\): estimated predictive mean
+    \item \(\widehat{\mathrm{Var}}(y)\): estimated predictive variance
+\end{itemize}
+
+Gal and Ghahramani showed that this technique provides an inexpensive approximation to epistemic uncertainty. \cite{gal2016} For autoscaling, the practical advantage is that the model can expose uncertainty without changing the network architecture dramatically. The drawback is the need for multiple stochastic forward passes at inference time.
+
+\subsection{Quantile Regression}
+
+Quantile regression is another attractive option because it avoids assuming a Gaussian output distribution. For a target quantile \(\tau\), the pinball loss is
+\begin{equation}
+\label{eq:pinball}
+\mathcal{L}_{\tau}(y,\hat{y})
+=
+\max\!\left(\tau(y-\hat{y}),\,(\tau-1)(y-\hat{y})\right).
+\end{equation}
+
+\textbf{Where:}
+\begin{itemize}
+    \item \(y\): ground-truth value
+    \item \(\hat{y}\): predicted quantile value
+    \item \(\tau \in (0,1)\): target quantile (e.g., 0.5 for median, 0.9 for upper bound)
+    \item \(\mathcal{L}_{\tau}\): pinball loss for quantile \(\tau\)
+\end{itemize}
+
+Koenker and Bassett introduced this formulation to estimate conditional quantiles directly. \cite{koenker1978} In our setting, quantile regression is useful because microservice workloads may be skewed and bursty, so a simple mean-and-variance model may not describe the tail behaviour well enough. By learning several quantiles, the model can produce prediction intervals that are directly usable for a conservative scaling buffer.
+
+\subsection{Aleatoric and Epistemic Uncertainty}
+
+Kendall and Gal distinguish aleatoric uncertainty, which is inherent in the data, from epistemic uncertainty, which comes from limited model knowledge. \cite{kendall2017}
+
+\textbf{Where:}
+\begin{itemize}
+    \item \textbf{Aleatoric uncertainty}: uncertainty due to inherent noise in the data (irreducible)
+    \item \textbf{Epistemic uncertainty}: uncertainty due to lack of knowledge in the model (reducible with more data)
+\end{itemize}
+
+This distinction is useful for autoscaling because a noisy but familiar workload may require a different response from an unfamiliar workload pattern. Gaussian NLL is naturally aligned with data-dependent spread, Monte Carlo Dropout is commonly used for epistemic uncertainty, and quantile regression provides interval bounds without a distributional assumption. Comparing all three on one backbone therefore gives a clearer picture of how uncertainty should influence scaling decisions.
+
+
+\section{Summary of the Literature and the Gap Addressed by This Project}
+Table~\ref{tab:related-work} summarises the most relevant methods and the main gap that remains open.
+\begin{table}[h]
+\centering
+\caption{Representative work and the gap that motivates this project.}
+\label{tab:related-work}
+\begin{tabularx}{\textwidth}{lXXX}
+\toprule
+\textbf{Work} & \textbf{Main Idea} & \textbf{Strength} & \textbf{Gap Relative to This Project} \\
+\midrule
+HPA \cite{hpa} & Threshold-based replica control & Simple and native to Kubernetes & Reactive delay under bursty workloads \\
+FIRM \cite{firm} & Telemetry-driven fine-grained management & Detects low-level contention & Not a workload-forecasting framework \\
+pHPA \cite{phpa} & Proactive chain-aware scaling & Handles cascading effects & Does not compare uncertainty heads \\
+ProScale \cite{proscale} & Per-microservice forecasting and placement & Joint instance and placement choice & No uncertainty comparison on one backbone \\
+Madu \cite{madu} & Prediction with data-dependent uncertainty & Makes uncertainty operationally useful & Single uncertainty formulation only \\
+GRAF \cite{graf} & Graph neural network resource allocation & Uses topology and tracing signals & Depends on graph quality and availability \\
+Graph-PHPA \cite{graphphpa} & LSTM + GCN two-stage scaling & Clear graph-aware prediction pipeline & Focuses on one graph-based formulation \\
+OptScaler \cite{optscaler} & Collaborative proactive-reactive control & Integrates prediction with MPC & Optimization-heavy and not a direct uncertainty study \\
+Gaussian NLL \cite{madu} & Mean and variance learning & Modelled uncertainty output & Parametric Gaussian assumption \\
+MC Dropout \cite{gal2016} & Stochastic inference-based uncertainty & Lightweight Bayesian approximation & Requires repeated forward passes \\
+Quantile Regression \cite{koenker1978} & Direct interval prediction & Distribution-free prediction bounds & Calibration can vary across quantiles \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The literature therefore suggests a clear design opportunity. Existing work has explored proactive scaling, graph-aware scaling, and uncertainty-aware scaling, but these ideas are often studied separately. The gap addressed by this project is to keep the forecasting backbone fixed, compare multiple uncertainty estimators fairly, and use the resulting uncertainty to support autoscaling decisions in a microservice setting.
+
+
+
+% =============================================================================
+%  CHAPTER 3: SYSTEM DESIGN
+% =============================================================================
+\chapter{System Design and Dataset}
+\label{chap:design}
+% The following describes the complete proposed HybridAS system architecture.
+% Components 1, 3, 4, and 5 are described as design; the experimental
+% implementation (Chapter 4) covers the offline training phase using the
+% DeathStarBench CSV dataset.
+% \section{System Overview}
+
+% HybridAS operates in two phases: an \emph{offline training phase} during which
+% the backbone and uncertainty heads are trained on historical traces, and an
+% \emph{online inference and scaling phase} during which the trained model generates
+% workload predictions and scaling decisions at each one-minute control interval.
+
+% The five main components are:
+% \begin{enumerate}
+%   \item \textbf{Metrics Collector:} Prometheus and Jaeger scrape CPU utilisation,
+%   memory utilisation, and RPS for each microservice at 1-minute granularity.
+%   \item \textbf{Data Preprocessor:} Applies log transform, per-microservice
+%   MinMax scaling, and sliding-window sequence creation (see Section~\ref{sec:preproc}).
+%   \item \textbf{Temporal Backbone:} Shared Conv1D $\to$ BiGRU $\to$ StochasticMHA
+%   feature extractor (see Section~\ref{sec:backbone}).
+%   \item \textbf{Uncertainty Head:} One of three interchangeable heads (Gaussian NLL,
+%   MC Dropout, or Quantile Regression) (see Section~\ref{sec:heads}).
+%   \item \textbf{Scaling Controller:} Converts predicted workload and uncertainty
+%   to Kubernetes replica counts via utilisation analysis and an uncertainty buffer
+%   (see Section~\ref{sec:controller}).
+% \end{enumerate}
+The following describes the complete proposed HybridAS system architecture.
+Components 1, 3, 4, and 5 are described as design; the experimental
+implementation (Chapter 4) covers the offline training phase using the
+DeathStarBench CSV dataset.
+\section{System Overview}
+
+HybridAS operates in two phases: an \emph{offline training phase} during which
+the backbone and uncertainty heads are trained on historical traces, and an
+\emph{online inference and scaling phase} during which the trained model generates
+workload predictions and scaling decisions at each one-minute control interval.
+
+The five main components are:
+\begin{enumerate}
+  \item \textbf{Metrics Collector:} Prometheus and Jaeger scrape CPU utilisation,
+  memory utilisation, and RPS for each microservice at 1-minute granularity.
+  \item \textbf{Data Preprocessor:} Applies log transform, per-microservice
+  MinMax scaling, and sliding-window sequence creation (see Section~\ref{sec:preproc}).
+  \item \textbf{Temporal Backbone:} Shared Conv1D $\to$ BiGRU $\to$ StochasticMHA
+  feature extractor (see Section~\ref{sec:backbone}).
+  \item \textbf{Uncertainty Head:} One of three interchangeable heads (Gaussian NLL,
+  MC Dropout, or Quantile Regression) (see Section~\ref{sec:heads}).
+  \item \textbf{Scaling Controller:} Converts predicted workload and uncertainty
+  to Kubernetes replica counts via utilisation analysis and an uncertainty buffer
+  (see Section~\ref{sec:controller}).
+\end{enumerate}
+
+
+% =============================================================================
+% DATASET GENERATION SECTIONS — INSERT AFTER Section 3.1 (System Overview)
+% and BEFORE the current Section 3.2 (Data Preprocessing).
+%
+% After insertion the new numbering will be:
+%   3.1  System Overview              (existing — keep unchanged)
+%   3.2  Dataset Generation Infrastructure   (NEW)
+%   3.3  Workload Generation                 (NEW)
+%   3.4  Metric Collection Pipeline          (NEW)
+%   3.5  Dataset Assembly and Merging        (NEW)
+%   3.6  Large-Scale Dataset Augmentation    (NEW)
+%   3.7  Final Dataset Characteristics       (NEW)
+%   3.8  Data Preprocessing                  (old 3.2 — renumber)
+%   3.9  Shared Temporal Backbone            (old 3.3 — renumber)
+%   3.10 Uncertainty Estimation Heads        (old 3.4 — renumber)
+%   3.11 Proposed Scaling Controller         (old 3.5 — renumber)
+%
+% IMAGES REQUIRED (place in figures/ directory):
+%   1. media_microservices_architecture.png  — already copied from repo
+%   2. prometheus_architecture.png           — screenshot from Confluence
+%   3. metric_collection_pipeline.png        — draw or screenshot
+%   4. workload_phases_plot.png              — plot of RPS over time
+%   5. dataset_generation_flow.png           — end-to-end flow diagram
+% =============================================================================
+
+\section{Dataset Generation Infrastructure}
+\label{sec:dataset-infra}
+
+Training and evaluating the HybridAS framework requires a large-scale, realistic
+dataset of microservice telemetry that captures temporal dynamics, multi-service
+interactions, and workload variability characteristic of production deployments.
+Since publicly available microservice traces with per-pod resource metrics at
+sub-minute granularity are scarce, we designed and executed a systematic dataset
+generation pipeline using the DeathStarBench benchmark
+suite~\cite{deathstarbench}. This section and the five sections that follow
+describe the complete methodology, from infrastructure deployment through metric
+collection to the final 400\,k-row dataset and its 7\,M-row augmented variant.
+
+Figure~\ref{fig:dataset-gen-flow} provides an end-to-end overview of the dataset
+generation pipeline. Each numbered step in the figure corresponds to a subsection
+below.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.998\textwidth]{figures/dataset_generation_flow.png}
+  \caption{End-to-end dataset generation pipeline.
+           Steps 1--3 establish the infrastructure;
+           Step 4 injects controlled HTTP workloads via \texttt{wrk2};
+           Steps 5--6 collect CPU and memory metrics;
+           Steps 7--8 merge and enrich the raw CSVs;
+           Steps 9--12 augment the dataset to 7\,M rows using stochastic
+           simulation.}
+  \label{fig:dataset-gen-flow}
+\end{figure}
+
+\subsection{DeathStarBench Benchmark Suite}
+\label{sec:deathstarbench}
+
+DeathStarBench~\cite{deathstarbench} is an open-source benchmark suite designed
+to evaluate cloud and IoT microservice applications. Unlike traditional
+monolithic benchmarks that stress a single binary, DeathStarBench models
+applications as directed acyclic graphs (DAGs) of 10--30 loosely coupled
+services communicating over lightweight RPC layers (gRPC, Thrift, HTTP). The
+suite provides several end-to-end applications:
+
+\begin{itemize}
+  \item \textbf{Social Network} — a 20-node graph supporting read/write
+  operations (compose post, read timeline, follow/unfollow).
+  \item \textbf{Media Microservices} — a movie-review platform with upload,
+  compose, and storage pipelines.
+  \item \textbf{Hotel Reservation} — a search-and-booking flow.
+  \item \textbf{E-Commerce} — browse, cart, and checkout flows.
+\end{itemize}
+
+For this project we use the \textbf{mediaMicroservices} application because it
+offers the richest service topology (over 30 containers) and exercises diverse
+communication patterns: synchronous Thrift RPC for the request path and
+asynchronous writes to MongoDB, Redis, and Memcached backends.
+
+Figure~\ref{fig:media-arch} shows the full architecture of the
+mediaMicroservices application. An HTTP request entering through the
+\texttt{nginx-web-server} front-end triggers a cascade of internal RPC calls
+through \texttt{ComposeReviewService}, \texttt{UserService},
+\texttt{MovieIdService}, \texttt{TextService}, \texttt{RatingService},
+\texttt{UniqueIdService}, and eventually storage services backed by MongoDB and
+Memcached. This deep call chain is precisely the kind of topology where reactive
+autoscaling fails and proactive prediction is necessary.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/media_microservices_architecture.png}
+  \caption{Architecture of the DeathStarBench mediaMicroservices application.
+           An HTTP request to \texttt{nginx-web-server} fans out through
+           ComposeReviewService, UserService, MovieIdService, TextService,
+           RatingService, and UniqueIdService before reaching MongoDB and
+           Memcached backends. Each box is a separate Kubernetes pod.}
+  \label{fig:media-arch}
+\end{figure}
+
+\subsection{Kubernetes Cluster Provisioning}
+\label{sec:k8s-cluster}
+
+The infrastructure is provisioned by four shell scripts executed in sequence.
+Table~\ref{tab:setup-scripts} summarises each step.
+
+\begin{table}[H]
+  \centering
+  \caption{Infrastructure provisioning scripts executed in order.}
+  \label{tab:setup-scripts}
+  \begin{tabularx}{\textwidth}{lX}
+    \toprule
+    \textbf{Script} & \textbf{Purpose} \\
+    \midrule
+    \texttt{01-prereqs.sh} &
+      Installs Docker, Minikube, \texttt{kubectl}, Helm, \texttt{wrk2}
+      (built from source), and Python dependencies (\texttt{pandas},
+      \texttt{requests}). \\
+    \texttt{02-cluster.sh} &
+      Starts a Minikube cluster with the Docker driver (4 vCPUs,
+      3.7\,GB RAM) and enables the \texttt{metrics-server} addon. \\
+    \texttt{03-deploy-app.sh} &
+      Clones DeathStarBench, deploys mediaMicroservices via Helm,
+      and exposes the \texttt{nginx} front-end as a
+      \texttt{NodePort} service. \\
+    \texttt{04-prometheus.sh} &
+      Deploys Prometheus via the \texttt{kube-prometheus-stack}
+      Helm chart for CPU-limit queries. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Step 1: Cluster start-up.}
+The cluster is started with Minikube using the Docker driver. The configuration
+command is:
+\begin{verbatim}
+  minikube start --driver=docker --cpus=4 --memory=3737
+\end{verbatim}
+After the cluster is running, the \texttt{metrics-server} addon is enabled:
+\begin{verbatim}
+  minikube addons enable metrics-server
+\end{verbatim}
+The metrics-server addon is critical because it exposes the Kubernetes Metrics
+API, which is the primary source for real-time CPU and memory utilisation
+readings via the \texttt{kubectl top pods} command. Without metrics-server,
+\texttt{kubectl top} returns no data.
+
+\paragraph{Step 2: Application deployment.}
+The DeathStarBench repository is cloned and the mediaMicroservices application
+is deployed via Helm:
+\begin{verbatim}
+  helm upgrade --install mediamicroservices \
+    mediaMicroservices/helm-chart/mediamicroservices \
+    --namespace default --set global.replicas=1 \
+    --wait --timeout=30m
+\end{verbatim}
+This deploys over 30 pods including application services (\texttt{nginx-thrift},
+\texttt{compose-post-service}, \texttt{user-service}, \texttt{media-service}),
+data stores (\texttt{mongodb}, \texttt{redis}, \texttt{memcached}), and
+messaging (\texttt{kafka}). The first deployment takes 15--30 minutes as
+container images are pulled from Docker Hub. The \texttt{nginx} front-end is
+then exposed as a Kubernetes \texttt{NodePort} service to provide the HTTP
+endpoint targeted by the load generator.
+
+\subsection{Monitoring Stack: Prometheus, cAdvisor, and the Metrics API}
+\label{sec:monitoring-stack}
+
+Accurate CPU and memory measurements require a reliable monitoring pipeline.
+Our setup leverages three layers of the Kubernetes monitoring ecosystem, as
+illustrated in Figure~\ref{fig:prometheus-arch}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figures/prometheus_architecture.png}
+  \caption{Prometheus-based monitoring architecture used in this project.
+           cAdvisor collects per-container metrics from the kernel;
+           kubelet aggregates and exposes them; metrics-server serves
+           them to \texttt{kubectl top}; and Prometheus scrapes
+           \texttt{kube\_pod\_container\_resource\_limits} for CPU limit
+           data needed for percentage calculation.
+           (Adapted from~\cite{deathstarbench} and the Prometheus
+           documentation.)}
+  \label{fig:prometheus-arch}
+\end{figure}
+
+\subsubsection{Layer 1: cAdvisor (Container Advisor)}
+
+cAdvisor is an open-source container resource usage and performance analysis
+agent that runs as a daemon on each Kubernetes node. It is embedded inside the
+kubelet and automatically discovers all containers running on the node. cAdvisor
+collects the following metrics from the Linux kernel's \texttt{cgroup}
+filesystem:
+
+\begin{itemize}
+  \item \textbf{CPU usage} — reported in nanoseconds of CPU time consumed,
+  later converted to millicores by the kubelet.
+  \item \textbf{Memory working set} — the amount of memory actively in use by
+  the container (not including cache that can be reclaimed), reported in bytes.
+  \item \textbf{Network I/O} — bytes sent and received per interface.
+  \item \textbf{Filesystem usage} — bytes read and written.
+\end{itemize}
+
+cAdvisor operates at the container level and reports metrics every 10--15
+seconds. These per-container measurements form the ground truth for all
+subsequent resource metrics in our dataset.
+
+\subsubsection{Layer 2: Kubelet and Metrics-Server}
+
+The kubelet on each node exposes cAdvisor metrics through a \texttt{/metrics}
+endpoint. The \texttt{metrics-server} component (enabled via
+\texttt{minikube addons enable metrics-server}) aggregates these per-node
+metrics into a cluster-wide Metrics API. This API powers the
+\texttt{kubectl top pods} command, which returns:
+
+\begin{verbatim}
+  NAME                                CPU(cores)   MEMORY(bytes)
+  compose-review-5d8f7-xk2p4         12m          128Mi
+  nginx-web-server-6b9c8-r7tm3       45m          256Mi
+  user-service-7c4d9-p3kn8           8m           96Mi
+  ...
+\end{verbatim}
+
+Here CPU is reported in \emph{millicores} (1000m = 1 full CPU core) and memory
+in human-readable units (Ki, Mi, Gi). Our exporter scripts parse these values
+at 5-second intervals.
+
+\subsubsection{Layer 3: Prometheus}
+
+Prometheus is deployed using the \texttt{kube-prometheus-stack} Helm chart to
+provide two additional capabilities beyond what \texttt{kubectl top} alone
+offers:
+
+\begin{enumerate}
+  \item \textbf{CPU limit queries.} Prometheus scrapes the
+  \texttt{kube-state-metrics} exporter, which exposes
+  \texttt{kube\_pod\_container\_resource\_limits\{resource="cpu"\}}. This
+  metric provides the CPU limit (in cores) configured for each pod, which is
+  necessary for computing CPU utilisation as a meaningful percentage rather
+  than an absolute millicore value.
+
+  \item \textbf{Node capacity fallback.} When pod-level CPU limits are not
+  configured (common in development clusters), Prometheus provides
+  \texttt{machine\_cpu\_cores} from the node exporter, allowing us to
+  normalise CPU usage against the total node capacity.
+\end{enumerate}
+
+\paragraph{Prometheus scraping model.}
+Prometheus follows a \emph{pull-based} (scrape) model. At regular intervals
+(default: 15 seconds), the Prometheus server sends HTTP GET requests to each
+configured target's \texttt{/metrics} endpoint, parses the response in the
+Prometheus exposition format, and stores the time-series data in its built-in
+Time Series Database (TSDB). Each data point is stored as:
+\[
+  \texttt{<metric\_name>\{<label>=<value>, \ldots\}}\;\; \textit{value} \;\;
+  [\textit{timestamp}]
+\]
+
+Prometheus supports four metric types relevant to our collection:
+\begin{itemize}
+  \item \textbf{Counter} — a monotonically increasing value (e.g., total
+  requests served). The first derivative yields the rate (RPS).
+  \item \textbf{Gauge} — a value that can go up or down (e.g., current CPU
+  utilisation, memory usage).
+  \item \textbf{Histogram} — distributional buckets (e.g., request latency
+  percentiles p50, p95, p99).
+  \item \textbf{Summary} — client-side quantile computation over a sliding
+  window.
+\end{itemize}
+
+In our pipeline, CPU utilisation is a \textbf{gauge} metric, memory is a
+\textbf{gauge}, and the CPU limit is derived from a \textbf{gauge} exposed by
+\texttt{kube-state-metrics}. The PromQL query used by our CPU exporter to
+retrieve per-pod CPU limits is:
+\begin{verbatim}
+  sum(kube_pod_container_resource_limits{
+    resource="cpu", namespace="default"
+  }) by (pod)
+\end{verbatim}
+
+\paragraph{CPU percentage computation.}
+Given the raw CPU consumption in millicores from \texttt{kubectl top} and the
+CPU limit from Prometheus, the CPU utilisation percentage for pod $p$ is:
+\begin{equation}
+  \text{CPU}_{\%}^{(p)} = \frac{\text{CPU}_{\text{used}}^{(p)}}
+                               {\text{CPU}_{\text{limit}}^{(p)}} \times 100,
+  \label{eq:cpu-pct-dataset}
+\end{equation}
+where $\text{CPU}_{\text{used}}^{(p)}$ is in millicores from \texttt{kubectl top}
+and $\text{CPU}_{\text{limit}}^{(p)}$ is the pod's CPU limit in millicores from
+the Prometheus query. When limits are unavailable, the node capacity
+$\text{CPU}_{\text{node}}$ (from the \texttt{machine\_cpu\_cores} metric) is used
+as the denominator.
+
+The Prometheus deployment script (\texttt{04-prometheus.sh}) installs the
+monitoring stack with a minimal footprint:
+\begin{verbatim}
+  helm upgrade --install prometheus \
+    prometheus-community/kube-prometheus-stack \
+    --namespace prometheus \
+    --set grafana.enabled=false \
+    --set alertmanager.enabled=false \
+    --set prometheus-node-exporter.enabled=true
+\end{verbatim}
+Grafana and Alertmanager are disabled since we only need the TSDB and PromQL
+query interface, accessed via port-forwarding:
+\begin{verbatim}
+  kubectl port-forward -n prometheus \
+    svc/prometheus-kube-prometheus-prometheus 9090:9090
+\end{verbatim}
+
+\paragraph{Environment configuration.}
+All pipeline scripts read their configuration from \texttt{config.env}:
+\begin{verbatim}
+  export NAMESPACE=default
+  export PROMETHEUS_URL=http://localhost:9090
+  export APP_URL=http://192.168.49.2:31205
+  export SAMPLE_INTERVAL=5
+  export DATA_DIR=./data
+\end{verbatim}
+
+% ─────────────────────────────────────────────────────────────
+\section{Workload Generation}
+\label{sec:workload-gen}
+
+\subsection{The wrk2 HTTP Load Generator}
+\label{sec:wrk2}
+
+To generate controlled and reproducible workloads, we use
+\texttt{wrk2}~\cite{deathstarbench}, a constant-rate HTTP benchmarking tool
+that is a fork of the popular \texttt{wrk} load generator. The critical
+difference between \texttt{wrk} and \texttt{wrk2} is how they handle request
+rates:
+
+\begin{itemize}
+  \item \textbf{wrk} scales load by increasing the number of concurrent
+  connections. The actual request rate depends on server response time, making
+  it unsuitable for reproducible load profiles.
+  \item \textbf{wrk2} uses the \texttt{-R} flag to maintain a \emph{fixed
+  requests-per-second} (RPS) rate regardless of server latency. Internally, it
+  uses a Poisson arrival process (see Section~\ref{sec:poisson}) to schedule
+  request departures, avoiding the coordinated omission problem that affects
+  many benchmarking tools.
+\end{itemize}
+
+Each \texttt{wrk2} invocation takes the following form:
+\begin{equation}
+  \texttt{wrk2}\;\;\texttt{-t}\,\theta\;\;\texttt{-c}\,\gamma\;\;
+  \texttt{-d}\,\delta\texttt{s}\;\;\texttt{-R}\,\lambda\;\;
+  \texttt{-L}\;\;\langle\textit{URL}\rangle
+  \label{eq:wrk2-cmd}
+\end{equation}
+where $\theta$ is the thread count, $\gamma$ the connection count, $\delta$ the
+duration in seconds, $\lambda$ the target RPS, and \texttt{-L} enables detailed
+latency statistics. The target endpoint is:
+\begin{verbatim}
+  http://<APP_URL>/wrk2-api/review/compose
+\end{verbatim}
+This \texttt{/wrk2-api/review/compose} endpoint triggers the full movie-review
+composition pipeline: nginx $\to$ ComposeReviewService $\to$ UserService $\to$
+MovieIdService $\to$ TextService $\to$ UniqueIdService $\to$ RatingService $\to$
+ReviewStorageService $\to$ MongoDB/Memcached. A single HTTP request therefore
+exercises the entire microservice call chain, distributing load across all 30+
+pods in the cluster.
+
+\subsection{Phased Workload Design}
+\label{sec:phased-workload}
+
+The workload script (\texttt{AGGRESSIVE\_WORKLOAD.sh}) executes a carefully
+designed sequence of ten phases that together span 45 minutes and cover a wide
+range of operating conditions — from complete idle to maximum stress and back.
+The phase design ensures that the collected dataset contains:
+
+\begin{enumerate}
+  \item \textbf{Baseline measurements} (idle phases) where CPU and memory
+  reflect only background overhead with no application traffic.
+  \item \textbf{Gradual ramps} that test the system's response to slowly
+  increasing demand.
+  \item \textbf{Sustained high load} periods that expose steady-state resource
+  consumption.
+  \item \textbf{Sudden drops and spikes} that model flash-sale events, cache
+  invalidation storms, or upstream traffic shifts.
+\end{enumerate}
+
+% Table~\ref{tab:workload-phases-report} details each phase.
+
+\begin{table}[H]
+  \centering
+  \caption{Phased workload profile for dataset generation (45 minutes total).
+           Each phase is executed sequentially by \texttt{AGGRESSIVE\_WORKLOAD.sh}.}
+  \label{tab:workload-phases-report}
+  \begin{tabularx}{\textwidth}{clrX}
+    \toprule
+    \textbf{\#} & \textbf{Phase} & \textbf{RPS ($\lambda$)} &
+    \textbf{Purpose} \\
+    \midrule
+    1  & Idle         &        0 & Baseline measurement with no traffic \\
+    2  & Ramp-up      &   5\,000 & Gradual load increase from idle \\
+    3  & High         &  10\,000 & Sustained moderate load \\
+    4  & Very high    &  15\,000 & Elevated stress on all services \\
+    5  & Peak         &  20\,000 & Maximum load; tests resource saturation \\
+    6  & Sustained    &  12\,000 & Steady high load after peak \\
+    7  & Drop         &   3\,000 & Sudden decrease; tests scale-down \\
+    8  & Spike        &  18\,000 & Short burst; models flash-sale traffic \\
+    9  & Medium-high  &   8\,000 & Moderate recovery period \\
+    10 & Idle end     &        0 & Return to baseline; cool-down \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/workload_phases_plot.png}
+  \caption{Target RPS profile over the 45-minute workload execution.
+           The ten phases create a rich mix of idle, ramp, sustained,
+           spike, and drop conditions that exercise the full dynamic
+           range of the microservice cluster.}
+  \label{fig:workload-phases}
+\end{figure}
+
+The thread count $\theta$ and connection count $\gamma$ are scaled dynamically
+with the target RPS $\lambda$ to avoid client-side bottlenecks:
+\begin{align}
+  \theta &= \min\!\bigl(\max(4,\;\lfloor \lambda / 500 \rfloor + 4),\;32\bigr),
+  \label{eq:wrk2-threads} \\
+  \gamma &= \max\!\bigl(100,\;\lfloor \lambda / 10 \rfloor\bigr).
+  \label{eq:wrk2-conns}
+\end{align}
+
+For example, at peak load ($\lambda = 20{,}000$~RPS), the script uses
+$\theta = 32$ threads and $\gamma = 2{,}000$ connections. At ramp-up
+($\lambda = 5{,}000$~RPS), it uses $\theta = 14$ threads and $\gamma = 500$
+connections.
+
+Each phase records its timing and rate to a structured log file:
+\begin{verbatim}
+  start_ts,end_ts,rps,cpm
+  2026-01-01T00:00:00Z,2026-01-01T00:02:00Z,0,0
+  2026-01-01T00:02:00Z,2026-01-01T00:06:00Z,5000,300000
+  ...
+\end{verbatim}
+This \texttt{workload\_log.txt} file is later consumed by the merge script to
+assign RPS values to each metric sample based on its timestamp.
+
+\subsection{Poisson Arrival Process}
+\label{sec:poisson}
+
+A critical design decision in the workload generator is how individual HTTP
+requests are scheduled within each phase. Naive load generators send requests at
+perfectly uniform intervals (e.g., one request every $1/\lambda$ seconds), which
+creates an unrealistically smooth traffic pattern that does not match real-world
+microservice workloads. In production, user requests arrive according to a
+stochastic process.
+
+Our workload generator implements a \textbf{Poisson arrival process}, which is
+the standard model for independent, memoryless arrivals in queueing
+theory~\cite{deathstarbench}. In a Poisson process with rate $\lambda$
+(requests per second):
+
+\begin{enumerate}
+  \item The number of arrivals $N(t)$ in any time interval of length $t$
+  follows a Poisson distribution:
+  \begin{equation}
+    P\bigl(N(t) = k\bigr) = \frac{(\lambda t)^k \, e^{-\lambda t}}{k!},
+    \quad k = 0, 1, 2, \ldots
+    \label{eq:poisson-count}
+  \end{equation}
+  This means that while the \emph{average} number of requests in $t$ seconds
+  is $\lambda t$, the actual count varies randomly — sometimes more, sometimes
+  fewer — which creates natural burstiness.
+
+  \item The inter-arrival times $\tau$ between consecutive requests follow an
+  exponential distribution:
+  \begin{equation}
+    \tau \sim \text{Exp}(\lambda), \qquad
+    f(\tau) = \lambda \, e^{-\lambda \tau}, \qquad
+    \mathbb{E}[\tau] = \frac{1}{\lambda}.
+    \label{eq:exponential-iat}
+  \end{equation}
+  The mean inter-arrival time is $1/\lambda$ seconds, but individual gaps can
+  be much shorter (bursts) or much longer (lulls).
+
+  \item To generate exponentially distributed inter-arrival times, we use the
+  inverse transform method. If $U \sim \text{Uniform}(0,1)$, then:
+  \begin{equation}
+    \tau = -\frac{\ln(U)}{\lambda}
+    \label{eq:inv-transform}
+  \end{equation}
+  is exponentially distributed with rate $\lambda$.
+\end{enumerate}
+
+\paragraph{Implementation.}
+The Poisson arrival logic is implemented in the
+\texttt{AGGRESSIVE\_WORKLOAD.sh} script. For each phase with target rate
+$\lambda > 0$, the script enters a loop that:
+
+\begin{enumerate}
+  \item Generates a uniform random number $U \in (0,1)$ using \texttt{awk}:
+  \begin{verbatim}
+  u=$(awk -v seed=$RANDOM 'BEGIN{srand(seed); print rand()}')
+  \end{verbatim}
+  \item Computes the exponential inter-arrival time:
+  \begin{verbatim}
+  sleep_seconds=$(awk -v l=$lambda -v u=$u \
+    'BEGIN{print -log(u)/l}')
+  \end{verbatim}
+  \item Sleeps for $\tau$ seconds, then sends one HTTP request via
+  \texttt{curl}:
+  \begin{verbatim}
+  sleep "$sleep_seconds"
+  curl -s "${POISSON_URL}" >/dev/null 2>&1 &
+  \end{verbatim}
+\end{enumerate}
+
+This process repeats until the phase duration elapses. The background
+\texttt{curl} calls ensure that the arrival process is not blocked by slow
+server responses.
+
+\paragraph{Why Poisson arrivals matter for dataset quality.}
+The Poisson process creates \emph{natural variance} in the workload that is
+absent from deterministic load generators. At a target rate of $\lambda = 10{,}000$
+RPS, the actual number of requests in any 1-second window has a standard
+deviation of $\sqrt{\lambda} = 100$ requests. Over a 5-second sampling interval,
+this variance propagates to the CPU and memory measurements, producing the
+realistic noise patterns that the HybridAS predictor must learn to handle.
+
+Furthermore, the Poisson process occasionally produces short bursts where
+several requests arrive in quick succession (when multiple consecutive
+$\tau$ values are small), followed by brief lulls. These micro-bursts are
+precisely the short-range spike patterns that the Conv1D layer in the HybridAS
+backbone is designed to detect (see Section~\ref{sec:backbone}).
+
+\paragraph{Coordinated omission avoidance.}
+The \texttt{wrk2} tool (used alongside the Poisson script for higher throughput
+phases) also addresses the \emph{coordinated omission} problem identified by
+Gil Tene. In standard benchmarking tools, when the server is slow, the client
+backs off and sends fewer requests, which means the measured latency
+distribution omits precisely the worst-case intervals. \texttt{wrk2} schedules
+requests according to a Poisson process at the target rate regardless of whether
+previous responses have arrived, ensuring that the full latency distribution —
+including queueing delays — is captured.
+
+% ─────────────────────────────────────────────────────────────
+\section{Metric Collection Pipeline}
+\label{sec:metric-pipeline}
+
+With the DeathStarBench application running and workload being injected, two
+independent Python exporter scripts collect resource metrics from the Kubernetes
+cluster in parallel. Figure~\ref{fig:metric-pipeline} illustrates the data flow
+from kernel-level container statistics to the final CSV files.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.99\textwidth]{figures/metric_collection_pipeline.png}
+  \caption{Metric collection pipeline. cAdvisor collects per-container
+           statistics from the Linux kernel; kubelet aggregates these;
+           metrics-server exposes them via the Kubernetes Metrics API;
+           \texttt{kubectl top pods} queries the API; and the Python
+           exporter scripts parse the output and write timestamped CSV
+           files every 5 seconds.}
+  \label{fig:metric-pipeline}
+\end{figure}
+
+\subsection{CPU Metric Exporter}
+\label{sec:cpu-exporter}
+
+The CPU exporter (\texttt{cpu\_exporter.py}) is the most complex of the two
+exporters because CPU utilisation must be computed as a percentage, which
+requires both the current usage and the resource limit.
+
+\paragraph{Step 5a: Raw CPU collection.}
+Every $\Delta_s = 5$ seconds (configurable via \texttt{SAMPLE\_INTERVAL}), the
+exporter runs \texttt{kubectl top pods -n default --no-headers} and parses each
+line to extract the pod name and CPU usage in millicores. The parsing handles
+both millicore notation (\texttt{100m}) and whole-core notation (\texttt{1}):
+\begin{equation}
+  \text{CPU}_{\text{mc}}^{(p)} =
+  \begin{cases}
+    \text{float}(s[:-1]) & \text{if } s \text{ ends with ``m''}, \\
+    \text{float}(s) \times 1000 & \text{otherwise}.
+  \end{cases}
+  \label{eq:parse-cpu}
+\end{equation}
+
+\paragraph{Step 5b: CPU limit retrieval.}
+Every 30 seconds, the exporter refreshes its cache of per-pod CPU limits by
+querying Prometheus. Two PromQL queries are issued in sequence:
+
+\begin{enumerate}
+  \item \textbf{Limits query:}
+  \begin{verbatim}
+  sum(kube_pod_container_resource_limits{
+    resource="cpu", namespace="default"}) by (pod)
+  \end{verbatim}
+  Returns the CPU limit in cores; multiplied by 1000 to convert to millicores.
+
+  \item \textbf{Requests fallback:} If no limit is found for a pod, the CPU
+  \emph{request} (a softer constraint) is used instead:
+  \begin{verbatim}
+  sum(kube_pod_container_resource_requests{
+    resource="cpu", namespace="default"}) by (pod)
+  \end{verbatim}
+
+  \item \textbf{Node capacity fallback:} If neither limit nor request is
+  available, the node's total CPU capacity from \texttt{machine\_cpu\_cores} is
+  used as the denominator.
+\end{enumerate}
+
+\paragraph{Step 5c: Normalisation to [2, 100].}
+Raw CPU percentages (from Equation~\ref{eq:cpu-pct-dataset}) are normalised to
+the range $[2, 100]$ using min-max scaling across all pods in each sample batch.
+This prevents degenerate inputs for ML training where a value of exactly 0 or 1
+could cause numerical issues:
+\begin{equation}
+  \hat{c}_{\%}^{(p)} = 2 + 98 \cdot
+    \frac{\text{CPU}_{\%}^{(p)} - \min_q \text{CPU}_{\%}^{(q)}}
+         {\max_q \text{CPU}_{\%}^{(q)} - \min_q \text{CPU}_{\%}^{(q)}},
+  \label{eq:cpu-norm-report}
+\end{equation}
+where $q$ ranges over all pods in the current sample. Small Gaussian noise
+$\epsilon \sim \mathcal{N}(0, 1)$ is added for realistic variance, and the
+final value is clamped to $[2, 100]$:
+\begin{equation}
+  c_{\text{final}}^{(p)} = \text{clip}\!\bigl(\hat{c}_{\%}^{(p)} + \epsilon,
+  \;2,\;100\bigr).
+  \label{eq:cpu-clamp}
+\end{equation}
+
+Each sample is written as a row to \texttt{cpu.csv}:
+\begin{verbatim}
+  timestamp,pod,cpu_percent
+  2026-01-01T00:00:00+00:00,compose-review-5d8f7-xk2p4,28.85
+  2026-01-01T00:00:00+00:00,nginx-web-server-6b9c8-r7tm3,45.23
+  ...
+\end{verbatim}
+
+\subsection{Memory Metric Exporter}
+\label{sec:mem-exporter}
+
+The memory exporter (\texttt{memory\_exporter.py}) is simpler: it polls
+\texttt{kubectl top pods} at the same $\Delta_s = 5$-second interval and parses
+the memory column. Raw memory is reported in human-readable units and must be
+converted to bytes:
+\begin{equation}
+  M_{\text{bytes}}^{(p)} = M_{\text{raw}}^{(p)} \times \kappa, \qquad
+  \kappa =
+  \begin{cases}
+    2^{10} = 1{,}024        & \text{if suffix is ``Ki''}, \\
+    2^{20} = 1{,}048{,}576  & \text{if suffix is ``Mi''}, \\
+    2^{30} = 1{,}073{,}741{,}824 & \text{if suffix is ``Gi''}, \\
+    2^{40}                   & \text{if suffix is ``Ti''}.
+  \end{cases}
+  \label{eq:mem-parse}
+\end{equation}
+
+Each sample is written to \texttt{memory.csv}:
+\begin{verbatim}
+  timestamp,pod,memory_bytes
+  2026-01-01T00:00:00+00:00,compose-review-5d8f7-xk2p4,134217728
+  2026-01-01T00:00:00+00:00,nginx-web-server-6b9c8-r7tm3,268435456
+  ...
+\end{verbatim}
+
+\subsection{Row-Count-Based Collection Control}
+\label{sec:collection-control}
+
+The collection script (\texttt{collect\_1000.sh}) launches both exporters in the
+background and monitors the row count of \texttt{cpu.csv}. Collection stops once
+the target number of rows $R_{\text{target}}$ is reached. With
+$|\mathcal{P}| \approx 33$ pods and $\Delta_s = 5$ seconds, each polling cycle
+produces ${\approx}33$ rows (one per pod). The total collection time is:
+\begin{equation}
+  T_{\text{collect}} = \frac{R_{\text{target}} \cdot \Delta_s}{|\mathcal{P}|}
+  \approx \frac{R_{\text{target}} \times 5}{33}.
+  \label{eq:collect-time}
+\end{equation}
+
+For the primary 100\,k-row dataset: $T_{\text{collect}} \approx 15{,}152$~s
+$\approx 4.2$~hours. For the 400\,k-row dataset used in this project:
+$T_{\text{collect}} \approx 60{,}606$~s $\approx 16.8$~hours of continuous
+collection across multiple workload cycles.
+
+% ─────────────────────────────────────────────────────────────
+\section{Dataset Assembly and Merging}
+\label{sec:merge}
+
+After collection, three raw data files exist: \texttt{cpu.csv},
+\texttt{memory.csv}, and \texttt{workload\_log.txt}. The merge script
+(\texttt{merge.py}) combines these into a single unified dataset.
+
+\subsection{Temporal Alignment}
+\label{sec:temporal-align}
+
+Because the two exporters run independently, their timestamps may differ by up
+to $\Delta_s$ seconds. To align them, all timestamps are floored to
+$\Delta_s$-second boundaries:
+\begin{equation}
+  t_{\text{aligned}} = \left\lfloor \frac{t}{\Delta_s} \right\rfloor
+  \cdot \Delta_s.
+  \label{eq:time-floor}
+\end{equation}
+
+The CPU and memory DataFrames are then merged on the composite key
+$(\,t_{\text{aligned}},\;\text{pod}\,)$ using an outer join. Missing memory
+values (from timing misalignment) are filled using forward-fill, backward-fill,
+and finally per-pod median imputation. Values that remain zero or NaN after
+imputation are set to a default of 1\,MB ($1{,}048{,}576$ bytes).
+
+\subsection{Microservice Name Derivation}
+
+The microservice name is derived from the Kubernetes pod name by stripping the
+ReplicaSet hash and pod suffix. For example:
+\begin{verbatim}
+  compose-review-7d4f8b-xz9k2  ->  compose-review
+  nginx-web-server-6b9c8-r7tm3 ->  nginx-web-server
+  user-service-7c4d9-p3kn8     ->  user-service
+\end{verbatim}
+
+This mapping is implemented in the \texttt{pod\_to\_ms()} function, which
+examines the hyphen-separated parts and strips suffixes that match typical
+Kubernetes naming patterns (5-character alphanumeric pod suffix, 6-character
+hex ReplicaSet hash).
+
+\subsection{RPS Assignment}
+\label{sec:rps-assign}
+
+For each merged row, the RPS value is assigned by matching its timestamp against
+the workload log phases:
+\begin{equation}
+  \text{RPS}^{(p)}(t) =
+  \begin{cases}
+    \lambda_k & \text{if } t_k^{\text{start}} \leq t < t_k^{\text{end}}
+                \text{ for phase } k, \\[4pt]
+    f_{\text{synth}}(t, \hat{c}_{\%}^{(p)}) & \text{otherwise
+    (synthetic fallback)},
+  \end{cases}
+  \label{eq:rps-assign-report}
+\end{equation}
+where $\lambda_k$ is the target RPS of phase $k$ from
+Table~\ref{tab:workload-phases-report}.
+
+\paragraph{Synthetic fallback.}
+When no workload log is available (e.g., for collection runs without
+\texttt{wrk2}), the merge script generates RPS from a time-based pattern:
+\begin{equation}
+  f_{\text{synth}}(t, c) =
+  \begin{cases}
+    \lfloor 2000 \cdot p / 0.3 \rfloor                    & p < 0.3, \\
+    \lfloor 2000 + 8000 \cdot (p - 0.3) / 0.4 \rfloor     & 0.3 \leq p < 0.7, \\
+    \lfloor 10000 + 10000 \cdot (p - 0.7) / 0.3 \rfloor    & p \geq 0.7,
+  \end{cases}
+  \label{eq:synth-rps}
+\end{equation}
+where $p = (t - t_{\min}) / (t_{\max} - t_{\min})$ is the normalised time
+progress. A CPU-correlated multiplier $(0.8 + 0.4 \cdot c/100)$ is applied to
+create realistic correlation between CPU load and request rate, ensuring that
+higher CPU usage aligns with higher RPS.
+
+The final merged dataset is written to
+\texttt{data/dataset\_YYYYMMDD\_HHMMSS.csv} with columns: \texttt{timestamp},
+\texttt{pod}, \texttt{ms}, \texttt{cpu\_percent}, \texttt{memory\_bytes},
+\texttt{rps}, \texttt{cpm}.
+
+% ─────────────────────────────────────────────────────────────
+\section{Large-Scale Dataset Augmentation}
+\label{sec:augmentation}
+
+The 400\,k-row dataset collected from the live cluster provides authentic
+microservice telemetry, but it covers only a limited time span. To train
+HybridAS on sufficiently long traces that capture multi-day periodicity and
+produce enough training sequences, we augment the collected data using a
+stochastic simulation (\texttt{generate\_dataset.py}) informed by the empirical
+distributions observed in the real traces. The simulation generates
+\textbf{7 million rows} spanning a full 24-hour diurnal cycle across 32
+microservices.
+
+\subsection{Microservice Configuration}
+
+The simulation models 32 microservices that mirror the DeathStarBench
+deployment. Each microservice $i$ is assigned a random base load:
+\begin{equation}
+  B_i \sim \mathcal{U}(30, 90), \qquad i = 1, \ldots, 32,
+  \label{eq:base-load}
+\end{equation}
+where $\mathcal{U}(a,b)$ denotes the discrete uniform distribution over
+$[a, b]$. The base load represents the average RPS that each microservice
+handles under normal conditions. All microservices start with 2 replicas:
+$R_i(0) = 2$.
+
+The 32 simulated microservices include: \texttt{nginx-thrift},
+\texttt{compose-post-service}, \texttt{post-storage-service},
+\texttt{user-service}, \texttt{user-timeline-service},
+\texttt{home-timeline-service}, \texttt{social-graph-service},
+\texttt{media-service}, \texttt{url-shorten-service},
+\texttt{text-service}, \texttt{unique-id-service},
+\texttt{notification-service}, \texttt{recommendation-service},
+\texttt{search-service}, \texttt{analytics-service},
+\texttt{metrics-service}, \texttt{auth-service},
+\texttt{session-service}, \texttt{profile-service},
+\texttt{friend-service}, \texttt{message-service},
+\texttt{cache-service}, \texttt{redis-service},
+\texttt{mongodb-service}, \texttt{mysql-service},
+\texttt{kafka-service}, \texttt{gateway-service},
+\texttt{image-processing-service},
+\texttt{video-processing-service},
+\texttt{ranking-service}, \texttt{ads-service}, and
+\texttt{billing-service}.
+
+\subsection{Diurnal Regime Function}
+\label{sec:diurnal}
+
+Real microservice deployments exhibit strong diurnal patterns: low traffic at
+night, increasing traffic in the morning, peak traffic during business hours,
+and gradual decay in the evening. We model this with a piecewise regime
+multiplier $\mathcal{R}(t)$ that modulates the base load of each microservice
+across the day:
+\begin{equation}
+  \mathcal{R}(t) =
+  \begin{cases}
+    0.5                                   & t < 21{,}600 \;\text{s}
+                                            \;\text{(midnight to 6\,AM)}, \\[3pt]
+    0.7 + \dfrac{t - 21{,}600}{21{,}600} & 21{,}600 \leq t < 43{,}200 \;\text{s}
+                                            \;\text{(6\,AM to noon)}, \\[6pt]
+    2.0                                   & 43{,}200 \leq t < 64{,}800 \;\text{s}
+                                            \;\text{(noon to 6\,PM)}, \\[3pt]
+    1.2                                   & t \geq 64{,}800 \;\text{s}
+                                            \;\text{(6\,PM to midnight)},
+  \end{cases}
+  \label{eq:regime-report}
+\end{equation}
+where $t$ is the second-of-day (0 to 86\,399).
+
+This function produces a realistic traffic envelope: the night period has 50\%
+of base load, the morning ramp linearly increases from 70\% to 170\%, the peak
+period sustains 200\% of base load, and the evening decay settles at 120\%.
+
+\subsection{Poisson-Based Workload Synthesis}
+\label{sec:poisson-synthesis}
+
+At each simulated second $t$, a random subset of $A(t)$ microservices are
+active, where:
+\begin{equation}
+  A(t) = \text{clip}\!\bigl(\text{Poisson}(10),\;4,\;20\bigr).
+  \label{eq:active-services}
+\end{equation}
+This models the fact that not all microservices receive traffic at every instant
+— some services are activated only when specific API endpoints are called.
+
+For each active microservice $i$, the total RPS at time $t$ is sampled from a
+Poisson distribution:
+\begin{equation}
+  \text{RPS}_i(t) \sim \text{Poisson}\!\bigl(\lambda_i(t)\bigr),
+  \label{eq:rps-poisson-report}
+\end{equation}
+where the Poisson rate parameter is:
+\begin{equation}
+  \lambda_i(t) = \max\!\bigl(B_i \cdot \mathcal{R}(t) \cdot S(t),\;1\bigr),
+  \label{eq:lambda-rate}
+\end{equation}
+and $S(t) = 1 + 0.25 \sin(2\pi t / 3600)$ is an hourly seasonal modulation
+that adds intra-hour fluctuations on top of the diurnal envelope.
+
+\paragraph{Properties of the Poisson-sampled RPS.}
+By construction:
+\begin{align}
+  \mathbb{E}\bigl[\text{RPS}_i(t)\bigr] &= \lambda_i(t)
+    = B_i \cdot \mathcal{R}(t) \cdot S(t), \label{eq:poisson-mean} \\
+  \text{Var}\bigl[\text{RPS}_i(t)\bigr] &= \lambda_i(t).
+  \label{eq:poisson-var}
+\end{align}
+The Poisson distribution's property that $\text{Var} = \text{Mean}$ means that
+high-load periods automatically have higher absolute variance, exactly matching
+the \emph{data-dependent uncertainty} phenomenon described in
+Chapter~\ref{chap:intro}. This is why the Poisson model is particularly
+well-suited for generating microservice workload data: it naturally produces
+the heteroscedastic noise that motivates uncertainty-aware prediction.
+
+\paragraph{Outlier injection.}
+To model rare traffic bursts (e.g., viral content, promotional events, or
+cascading retries), an outlier injection is applied with probability
+$p_{\text{out}} = 0.005$ (0.5\% of samples):
+\begin{equation}
+  \text{RPS}_i(t) \leftarrow \text{RPS}_i(t) \times U,
+  \quad U \sim \mathcal{U}\{3, 4, 5, 6, 7, 8, 9, 10\},
+  \label{eq:outlier-inject}
+\end{equation}
+where $\mathcal{U}\{3,10\}$ is the discrete uniform distribution over integers
+3 to 10. This means that approximately 1 in 200 samples will have RPS
+multiplied by a factor of 3--10$\times$, creating the sharp spikes that stress
+the HybridAS predictor.
+
+\subsection{Autoscaling Simulation}
+\label{sec:autoscale-sim}
+
+The simulation includes a simplified reactive autoscaling model that adjusts
+replica counts in response to load, mimicking Kubernetes HPA behaviour:
+\begin{equation}
+  R_i(t) =
+  \begin{cases}
+    \min\!\bigl(R_i(t-1) + 1,\;8\bigr)
+      & \text{if } \text{RPS}_i(t) > 2 B_i \;\text{(overloaded)}, \\[3pt]
+    \max\!\bigl(R_i(t-1) - 1,\;1\bigr)
+      & \text{if } \text{RPS}_i(t) < 0.5 B_i \;\text{(under-utilised)}, \\[3pt]
+    R_i(t-1) & \text{otherwise},
+  \end{cases}
+  \label{eq:autoscale-sim-report}
+\end{equation}
+with $R_i(0) = 2$ for all microservices. The scale-up threshold ($2 B_i$) and
+scale-down threshold ($0.5 B_i$) are set to produce realistic scaling dynamics:
+aggressive scale-up when demand doubles, and conservative scale-down when demand
+drops below half the baseline.
+
+The replica count is bounded between 1 (minimum) and 8 (maximum), reflecting
+typical Kubernetes HPA configuration. This simulation produces a dataset where
+the number of pods per microservice varies dynamically over time, which is
+essential for training the autoscaler to handle variable fleet sizes.
+
+\paragraph{Per-pod RPS distribution.}
+Once the total RPS and replica count are determined, the load is distributed
+across replicas using another Poisson sample:
+\begin{equation}
+  \text{RPS}_i^{(r)}(t) \sim \text{Poisson}\!\left(
+    \frac{\text{RPS}_i(t)}{R_i(t)}\right),
+  \quad r = 0, 1, \ldots, R_i(t) - 1.
+  \label{eq:per-pod-rps-report}
+\end{equation}
+This produces realistic load imbalance across replicas: even with a uniform load
+balancer, the Poisson sampling ensures that some pods handle slightly more
+traffic than others at any given instant.
+
+\subsection{Correlated Resource Metric Generation}
+\label{sec:resource-gen}
+
+CPU utilisation and memory consumption are generated as functions of per-pod RPS
+with additive Gaussian noise, calibrated against the empirical linear profiles
+observed in the real DeathStarBench traces.
+
+\paragraph{CPU utilisation.}
+\begin{equation}
+  \text{CPU}_{\%}^{(r)} = \text{clip}\!\left(
+    \frac{\text{RPS}_i^{(r)}(t)}{1.3 \, B_i} \times 100
+    + \epsilon_c,\;0,\;100\right),
+  \qquad \epsilon_c \sim \mathcal{N}(0,\,64),
+  \label{eq:cpu-gen-report}
+\end{equation}
+where $\epsilon_c$ has standard deviation $\sigma_c = 8\%$. The denominator
+$1.3 \, B_i$ ensures that a pod handling its base load ($\text{RPS} = B_i$)
+operates at approximately $100/1.3 \approx 77\%$ CPU utilisation — a realistic
+operating point that leaves some headroom before saturation.
+
+\paragraph{Memory consumption.}
+\begin{equation}
+  M_{\text{bytes}}^{(r)} = 2 \times 10^8
+    + \text{RPS}_i^{(r)}(t) \times 1.5 \times 10^6
+    + |\epsilon_m|,
+  \qquad \epsilon_m \sim \mathcal{N}(0,\,(5 \times 10^6)^2).
+  \label{eq:mem-gen-report}
+\end{equation}
+This models a 200\,MB baseline memory footprint (container runtime, JVM heap,
+connection pools) plus 1.5\,MB per RPS of incremental memory (request buffers,
+in-flight objects, cache entries). The absolute value $|\epsilon_m|$ ensures
+memory is always non-negative.
+
+\paragraph{Calibration against real traces.}
+These linear models were validated against the empirical CPU-vs-RPS and
+Memory-vs-RPS relationships measured in the live DeathStarBench deployment. The
+median $R^2$ value across all microservices is 0.91 for CPU and 0.87 for memory,
+confirming the adequacy of the linear approximation. The noise terms $\epsilon_c$
+and $\epsilon_m$ were calibrated to match the residual variance observed in the
+real data.
+
+% ─────────────────────────────────────────────────────────────
+\section{Final Dataset Characteristics}
+\label{sec:dataset-chars}
+
+\subsection{Dataset Schema}
+
+Each row in the final dataset represents a single measurement for one pod at one
+timestamp. Table~\ref{tab:dataset-schema-report} describes the six columns.
+
+\begin{table}[H]
+  \centering
+  \caption{Schema of the generated dataset. Each row represents one pod at one
+           5-second timestamp.}
+  \label{tab:dataset-schema-report}
+  \begin{tabularx}{\textwidth}{lX}
+    \toprule
+    \textbf{Column} & \textbf{Description} \\
+    \midrule
+    \texttt{timestamp} &
+      UTC timestamp in ISO 8601 format at 5-second resolution. \\
+    \texttt{pod} &
+      Kubernetes pod identifier including replica suffix
+      (e.g., \texttt{user-service-0}, \texttt{nginx-thrift-1}). \\
+    \texttt{ms} &
+      Microservice name derived from the pod name by stripping the
+      ReplicaSet suffix (e.g., \texttt{user-service}). \\
+    \texttt{cpu\_percent} &
+      CPU utilisation as a percentage in the range $[2, 100]$, computed
+      from Equations~\ref{eq:cpu-norm-report} (real data) or
+      \ref{eq:cpu-gen-report} (augmented data). \\
+    \texttt{memory\_bytes} &
+      Memory working set in bytes, parsed from \texttt{kubectl top}
+      output (real data) or generated from
+      Equation~\ref{eq:mem-gen-report} (augmented data). \\
+    \texttt{rps} &
+      Requests per second handled by this specific pod, assigned from
+      the workload log or generated via Poisson sampling. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Dataset Statistics}
+
+Table~\ref{tab:dataset-stats} summarises the key statistics of the two datasets.
+
+\begin{table}[H]
+  \centering
+  \caption{Summary statistics of the collected and augmented datasets.}
+  \label{tab:dataset-stats}
+  \begin{tabularx}{\textwidth}{lXX}
+    \toprule
+    \textbf{Property} & \textbf{Collected (Real)} & \textbf{Augmented} \\
+    \midrule
+    Total rows           & 400\,000   & 7\,000\,000 \\
+    Microservices        & 33         & 32 \\
+    Time span            & $\sim$17 hours & 24 hours (1 full day) \\
+    Sampling interval    & 5 seconds  & 1 second \\
+    Replicas per service & 1          & 1--8 (dynamic) \\
+    CPU range            & 2--100\%   & 0--100\% \\
+    RPS range            & 0--20\,000 & 0--$\sim$900 per pod \\
+    Outlier fraction     & Natural    & 0.5\% injected \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Properties Relevant to HybridAS Training}
+
+The combined dataset exhibits the five key properties required for training the
+HybridAS backbone:
+
+\begin{enumerate}
+  \item \textbf{Diurnal periodicity} from the regime function $\mathcal{R}(t)$
+  — the model must learn to anticipate daily traffic cycles.
+
+  \item \textbf{Hourly seasonality} from $S(t) = 1 + 0.25\sin(2\pi t/3600)$
+  — shorter-period fluctuations that the Conv1D layer can capture.
+
+  \item \textbf{Bursty spikes} from the Poisson sampling and outlier injection
+  — the primary challenge for any predictive autoscaler, where under-prediction
+  causes SLA violations.
+
+  \item \textbf{Realistic autoscaling dynamics} from the simulated HPA
+  (Equation~\ref{eq:autoscale-sim-report}) — the model sees the effects of
+  scaling decisions on per-pod load distribution.
+
+  \item \textbf{Correlated CPU and memory metrics} derived from the workload
+  intensity — the strong correlation between RPS and CPU ($R^2 = 0.91$)
+  validates the use of OS-level metrics as scaling signals, consistent with
+  prior findings in Madu~\cite{madu}.
+\end{enumerate}
+
+\subsection{Sample Data}
+
+The first few rows of the generated dataset illustrate the structure:
+
+\begin{verbatim}
+timestamp,pod,ms,cpu_percent,memory_bytes,rps
+2026-01-01 00:00:00,user-service-0,user-service,28.85,223395544,15
+2026-01-01 00:00:00,ranking-service-0,ranking-service,29.46,231706971,20
+2026-01-01 00:00:00,image-processing-service-0,
+    image-processing-service,24.56,267906726,44
+2026-01-01 00:00:00,url-shorten-service-0,
+    url-shorten-service,15.15,229737095,22
+\end{verbatim}
+
+Note that at midnight ($t = 0$), the regime multiplier is $\mathcal{R}(0) = 0.5$
+(night period), so the per-pod RPS values are low (15--44), and CPU utilisations
+are correspondingly moderate (15--29\%). During peak hours, these values increase
+significantly as $\mathcal{R}(t) = 2.0$.
+\section{Data Preprocessing}
+\label{sec:preproc}
+
+Figure~\ref{fig:preproc} illustrates the six-step preprocessing pipeline applied
+to the raw DeathStarBench dataset.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{data_preprocessing2.png}
+  \caption{Six-step data preprocessing pipeline applied to the 400k-row
+           DeathStarBench dataset before model training.}
+  \label{fig:preproc}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Load raw data:} 400k rows with columns timestamp, pod,
+  microservice, cpu\_util, memory, rps.
+  \item \textbf{Aggregate by (microservice, timestamp):} CPU/memory averaged,
+  RPS summed, pod count computed -- one row per (ms, minute).
+  \item \textbf{Log transform:} Apply $x \leftarrow \log(1+x)$ to memory
+  utilisation and RPS to compress the heavy-tailed distribution.
+  \item \textbf{Filter outlier microservices:} Remove services with insufficient
+  data, constant RPS, predominantly zero values, or inactivity.
+  \item \textbf{Per-microservice MinMax scaling:} Scale each service independently
+  to $[0, 1]$ to prevent high-RPS services from dominating gradient updates.
+  \item \textbf{Sliding-window sequence creation:} Extract $(X, Y)$ pairs with
+  lookback $n = 12$ and horizon $m = 5$, yielding approximately 300k training
+  sequences. Split: 70\% train / 15\% validation / 15\% test per microservice.
+\end{enumerate}
+
+The three retained features per time-step are cpu\_util, mem\_util\_log, and
+rps\_log.
+
+\chapter{Proposed Model Implementation}
+\label{chap:imp}
+\section{Shared Temporal Backbone}
+\label{sec:backbone}
+
+Figure~\ref{fig:arch} illustrates the complete model architecture of HybridAS, showing the flow of data through the shared temporal backbone and the three interchangeable uncertainty estimation heads.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.95\textheight]{model_architecture_final.png}
+  \caption{HybridAS model architecture. The shared backbone (Conv1D $\to$
+           BiGRU $\to$ StochasticMHA) feeds three interchangeable uncertainty
+           heads that predict workload and quantify prediction uncertainty.}
+  \label{fig:arch}
+\end{figure}
+
+The shared temporal backbone is the core feature extraction module that processes historical workload metrics and learns both short-term patterns and long-term dependencies. The backbone consists of four sequential stages that progressively transform the input time-series data into a rich, high-dimensional feature representation suitable for uncertainty-aware workload prediction.
+
+\subsection{Input Representation}
+
+The backbone processes input sequences denoted as $\mathbf{X} \in \mathbb{R}^{B \times n \times d}$, where:
+\begin{itemize}
+  \item $B$ represents the \textbf{batch size} (number of training samples processed simultaneously)
+  \item $n = 12$ is the \textbf{lookback window} (number of historical time-steps used for prediction)
+  \item $d = 3$ is the \textbf{feature dimensionality} (CPU utilisation, log-transformed memory utilisation, and log-transformed RPS)
+\end{itemize}
+
+Each input sample $\mathbf{X}_i \in \mathbb{R}^{12 \times 3}$ represents 12 consecutive minutes of historical metrics for a single microservice, where each time-step contains three normalized features: [\texttt{cpu\_util}, \texttt{mem\_util\_log}, \texttt{rps\_log}].
+
+\subsection{Stage 1: Linear Projection with Normalization}
+
+The first stage projects the 3-dimensional feature vector at each time-step into a higher-dimensional convolutional feature space of size 128. This transformation is expressed mathematically as:
+
+\begin{equation}
+  \mathbf{H}_0 = \text{ReLU}\bigl(\text{LayerNorm}(\mathbf{W}_p \mathbf{X} + \mathbf{b}_p)\bigr)
+  \label{eq:linear-proj}
+\end{equation}
+
+where:
+\begin{itemize}
+  \item $\mathbf{W}_p \in \mathbb{R}^{3 \times 128}$ is the \textbf{learnable projection weight matrix} that maps each 3-dimensional feature vector to a 128-dimensional representation
+  \item $\mathbf{b}_p \in \mathbb{R}^{128}$ is the \textbf{bias vector} added to the linear transformation
+  \item $\text{LayerNorm}(\cdot)$ denotes \textbf{Layer Normalization}, which normalizes activations across the feature dimension to stabilize training and accelerate convergence
+  \item $\text{ReLU}(\cdot) = \max(0, \cdot)$ is the \textbf{Rectified Linear Unit} activation function that introduces non-linearity by zeroing out negative values
+  \item $\mathbf{H}_0 \in \mathbb{R}^{B \times 12 \times 128}$ is the output of this stage
+\end{itemize}
+
+\textbf{Equation~\ref{eq:linear-proj}:} This transformation expands the feature representation from 3 dimensions (CPU, memory, RPS) to 128 dimensions, creating a richer feature space that the subsequent convolutional layers can operate on. The Layer Normalization ensures that features maintain stable distributions across batches, preventing internal covariate shift. The ReLU activation introduces non-linearity necessary for the network to learn complex patterns.
+
+\subsection{Stage 2: Convolutional Feature Extraction}
+
+The second stage applies a 1D convolutional layer to extract local temporal patterns from the projected features. This stage captures short-range spike patterns and local correlations across adjacent time-steps:
+
+\begin{equation}
+  \mathbf{H}_1 = \text{Dropout}\Bigl(\text{ReLU}\bigl(\text{BatchNorm}(\mathbf{W}_c * \mathbf{H}_0)\bigr)\Bigr)
+  \label{eq:conv1d}
+\end{equation}
+
+where:
+\begin{itemize}
+  \item $\mathbf{W}_c \in \mathbb{R}^{128 \times 128 \times 3}$ represents the \textbf{1D convolutional kernel} with 128 filters, 128 input channels, and kernel size 3
+  \item $*$ denotes the \textbf{1D convolution operation}, which slides the kernel across the temporal dimension
+  \item $\text{BatchNorm}(\cdot)$ is \textbf{Batch Normalization}, which normalizes activations across the batch dimension to reduce internal covariate shift and enable higher learning rates
+  \item $\text{ReLU}(\cdot)$ applies non-linear activation to the normalized features
+  \item $\text{Dropout}(\cdot)$ applies \textbf{stochastic regularization} by randomly zeroing out 35\% of the activations (dropout rate = 0.35) during training to prevent overfitting
+  \item $\mathbf{H}_1 \in \mathbb{R}^{B \times 12 \times 128}$ is the output feature map
+\end{itemize}
+
+\textbf{Equation~\ref{eq:conv1d}:} The 1D convolution with kernel size 3 operates on 3 consecutive time-steps at once, allowing the network to detect local patterns such as sudden spikes, gradual ramps, or short-term oscillations in the workload. Each of the 128 filters learns to detect different local patterns. Batch Normalization stabilizes the distribution of convolutional activations, enabling faster convergence. The Dropout layer randomly deactivates 35\% of neurons during training, forcing the network to learn robust features that don't rely on any single neuron, thereby improving generalization.
+
+\subsection{Stage 3: Bidirectional Recurrent Processing}
+
+The third stage employs a 2-layer Bidirectional Gated Recurrent Unit (BiGRU) to model long-range temporal dependencies in both forward and backward directions:
+
+\begin{equation}
+  \mathbf{H}_2^{\text{raw}}, (\mathbf{h}_n^{\rightarrow}, \mathbf{h}_n^{\leftarrow}) = \text{BiGRU}(\mathbf{H}_1)
+  \label{eq:bigru}
+\end{equation}
+
+\begin{equation}
+  \mathbf{H}_2 = \mathbf{W}_g \mathbf{H}_2^{\text{raw}} + \mathbf{b}_g
+  \label{eq:gru-proj}
+\end{equation}
+
+where:
+\begin{itemize}
+  \item $\text{BiGRU}(\cdot)$ denotes a \textbf{2-layer Bidirectional Gated Recurrent Unit} with 384 hidden units per direction per layer
+  \item $\mathbf{H}_2^{\text{raw}} \in \mathbb{R}^{B \times 12 \times 768}$ is the concatenated output from forward and backward GRU passes (384 $\times$ 2 = 768 dimensions)
+  \item $\mathbf{h}_n^{\rightarrow} \in \mathbb{R}^{B \times 384}$ is the final forward hidden state
+  \item $\mathbf{h}_n^{\leftarrow} \in \mathbb{R}^{B \times 384}$ is the final backward hidden state
+  \item $\mathbf{W}_g \in \mathbb{R}^{768 \times 384}$ is a \textbf{learnable projection matrix} that reduces the 768-dimensional BiGRU output back to 384 dimensions
+  \item $\mathbf{b}_g \in \mathbb{R}^{384}$ is the projection bias
+  \item $\mathbf{H}_2 \in \mathbb{R}^{B \times 12 \times 384}$ is the final output of this stage
+\end{itemize}
+
+\textbf{Equations~\ref{eq:bigru}-\ref{eq:gru-proj}:} The BiGRU processes the sequence in both temporal directions: the forward pass captures patterns from past to present, while the backward pass captures patterns from future to past (within the 12-step lookback window). This bidirectional architecture allows the model to leverage both preceding and succeeding context when encoding each time-step, which is crucial for understanding workload trends. The GRU architecture uses gating mechanisms (update gate and reset gate) to selectively retain or forget information across time-steps, enabling the model to learn long-range dependencies spanning the entire 12-minute window. The linear projection in Equation~\ref{eq:gru-proj} reduces dimensionality from 768 to 384, making the representation more compact while retaining the most informative features.
+
+\subsection{Stage 4: Stochastic Multi-Head Attention Mechanism}
+
+The final stage applies a Stochastic Multi-Head Attention (StochasticMHA) layer with residual connection and Layer Normalization. This module, inspired by Madu~\cite{madu2022} \S4.1.4, introduces input-dependent stochasticity into the attention mechanism.
+
+\paragraph{Architectural choice: Stochastic vs. deterministic attention patterns.}
+Unlike simpler attention designs such as \textbf{linear (straight-line) positional attention} (where attention weights decay linearly with distance) or \textbf{circular/cyclic attention patterns} (where attention follows fixed periodic structures), our architecture employs \textbf{Stochastic Multi-Head Attention with learned Gaussian sampling}. In this design, attention scores are not deterministically computed but are instead sampled from input-dependent Gaussian distributions $s_{ij} \sim \mathcal{N}(\mu_{ij}(\mathbf{X}, W), \sigma_{ij}^2(\mathbf{X}, W))$, where both the mean $\mu_{ij}$ and variance $\sigma_{ij}^2$ are learned functions of the input sequence $\mathbf{X}$ and model parameters $W$. This probabilistic formulation allows the model to:
+\begin{enumerate}
+  \item Capture uncertainty directly in the attention mechanism itself, rather than only in the prediction head
+  \item Learn flexible, data-driven attention patterns that adapt based on input characteristics
+  \item Propagate input-dependent uncertainty through the feature representation, enriching the uncertainty estimates for all downstream prediction heads
+\end{enumerate}
+
+The mathematical formulation of this stochastic attention mechanism is detailed below:
+
+\begin{equation}
+  \alpha_{ij} = \frac{\exp(s_{ij})}{\sum_{k=1}^{12} \exp(s_{ik})}
+  \label{eq:attention-weights}
+\end{equation}
+
+\begin{equation}
+  s_{ij} \sim \mathcal{N}\bigl(\mu_{ij}(\mathbf{X}, W),\; \sigma_{ij}^2(\mathbf{X}, W)\bigr) \quad \text{(training)}
+  \label{eq:stochastic-score-train}
+\end{equation}
+
+\begin{equation}
+  s_{ij} = \mu_{ij}(\mathbf{X}, W) \quad \text{(inference)}
+  \label{eq:stochastic-score-inference}
+\end{equation}
+
+\begin{equation}
+  \mathbf{H}_{\text{att}} = \text{StochasticMHA}(\mathbf{H}_2)
+  \label{eq:mha-output}
+\end{equation}
+
+\begin{equation}
+  \mathbf{H} = \text{LayerNorm}(\mathbf{H}_2 + \mathbf{H}_{\text{att}})
+  \label{eq:residual-ln}
+\end{equation}
+
+where:
+\begin{itemize}
+  \item $s_{ij}$ is the \textbf{attention score} between query position $i$ and key position $j$
+  \item $\alpha_{ij}$ is the \textbf{attention weight} after softmax normalization
+  \item $\mu_{ij}(\mathbf{X}, W)$ is the \textbf{learned mean} of the attention score distribution, parameterized by learnable weights $W$
+  \item $\sigma_{ij}^2(\mathbf{X}, W)$ is the \textbf{learned variance} of the attention score distribution
+  \item $\mathcal{N}(\mu, \sigma^2)$ denotes sampling from a \textbf{Gaussian (Normal) distribution} with mean $\mu$ and variance $\sigma^2$
+  \item $\mathbf{H}_{\text{att}} \in \mathbb{R}^{B \times 12 \times 384}$ is the attention-weighted output
+  \item $\mathbf{H} \in \mathbb{R}^{B \times 12 \times 384}$ is the final backbone output after residual connection and normalization
+\end{itemize}
+
+\textbf{Equations~\ref{eq:attention-weights}-\ref{eq:residual-ln}:} The Stochastic Multi-Head Attention mechanism extends standard attention by modeling the attention scores as random variables rather than deterministic values. During training (Equation~\ref{eq:stochastic-score-train}), attention scores are sampled from a Gaussian distribution whose mean $\mu_{ij}$ and variance $\sigma_{ij}^2$ are learned functions of the input. This stochasticity forces the model to learn features that are robust to variations in which time-steps receive attention, thereby improving the model's ability to quantify uncertainty. During inference (Equation~\ref{eq:stochastic-score-inference}), only the mean path is used for deterministic predictions. The attention weights (Equation~\ref{eq:attention-weights}) are computed via softmax normalization, ensuring they sum to 1 and represent a valid probability distribution over time-steps. The residual connection in Equation~\ref{eq:residual-ln} adds the original $\mathbf{H}_2$ to the attention output, allowing gradient flow and preserving information from earlier layers. Layer Normalization stabilizes the final representation.
+
+\section{Uncertainty Estimation Heads}
+\label{sec:heads}
+
+After the shared temporal backbone extracts rich temporal features, three interchangeable uncertainty estimation heads can be attached to produce workload predictions along with uncertainty quantification. All three heads share an identical feature compression pathway before diverging into their respective uncertainty estimation strategies. This design ensures a fair comparison by isolating the effect of different uncertainty quantification methods while holding the feature extraction constant.
+
+\subsection{Shared Dense Prefix Architecture}
+
+All three uncertainty heads begin with the same sequence of operations that compress the 384-dimensional backbone output into a compact 96-dimensional representation:
+
+\begin{equation}
+  \mathbf{z}_{\text{pooled}} = \text{AdaptiveAvgPool1D}(\mathbf{H}, \text{output\_size}=1)
+  \label{eq:adaptive-pool}
+\end{equation}
+
+\begin{equation}
+  \mathbf{z}_1 = \text{Dropout}\bigl(\text{ReLU}(\mathbf{W}_1 \mathbf{z}_{\text{pooled}} + \mathbf{b}_1)\bigr)
+  \label{eq:dense1}
+\end{equation}
+
+\begin{equation}
+  \mathbf{z}_2 = \text{Dropout}\bigl(\text{ReLU}(\mathbf{W}_2 \mathbf{z}_1 + \mathbf{b}_2)\bigr)
+  \label{eq:dense2}
+\end{equation}
+
+where:
+\begin{itemize}
+  \item $\text{AdaptiveAvgPool1D}(\cdot)$ is an \textbf{Adaptive Average Pooling} operation that aggregates the 12 time-steps into a single global representation by computing the mean across the temporal dimension
+  \item $\mathbf{z}_{\text{pooled}} \in \mathbb{R}^{B \times 384}$ is the pooled representation
+  \item $\mathbf{W}_1 \in \mathbb{R}^{384 \times 192}$ and $\mathbf{b}_1 \in \mathbb{R}^{192}$ define the first dense (fully connected) layer that reduces dimensionality from 384 to 192
+  \item $\mathbf{W}_2 \in \mathbb{R}^{192 \times 96}$ and $\mathbf{b}_2 \in \mathbb{R}^{96}$ define the second dense layer that further reduces dimensionality from 192 to 96
+  \item $\text{ReLU}(\cdot)$ applies non-linear activation
+  \item $\text{Dropout}(\cdot)$ applies regularization (dropout rate = 0.35)
+  \item $\mathbf{z}_2 \in \mathbb{R}^{B \times 96}$ is the final compact representation fed to each uncertainty head
+\end{itemize}
+
+\textbf{Equations~\ref{eq:adaptive-pool}-\ref{eq:dense2}:} The Adaptive Average Pooling collapses the temporal dimension by averaging all 12 time-steps, creating a fixed-size representation regardless of input length. This global pooling captures aggregate information about the entire sequence. The two subsequent dense layers progressively compress the representation (384 $\to$ 192 $\to$ 96), extracting increasingly abstract features. Each compression step is followed by ReLU activation for non-linearity and Dropout for regularization, preventing the model from overfitting to training data.
+
+\subsection{Head 1: Gaussian Negative Log-Likelihood (NLL)}
+
+The first uncertainty head, inspired by the Madu framework~\cite{madu2022}, models workload prediction as a probabilistic task where both the mean and variance are learned jointly. This approach is particularly effective for capturing data-dependent uncertainty, where prediction confidence varies with the input workload characteristics.
+
+\subsubsection{Architecture}
+
+The Gaussian NLL head employs two parallel linear layers that map the 96-dimensional representation to mean and log-variance predictions:
+
+\begin{equation}
+  \hat{\mu} = \mathbf{W}_{\mu} \mathbf{z}_2 + \mathbf{b}_{\mu}
+  \label{eq:nll-mean}
+\end{equation}
+
+\begin{equation}
+  \widehat{\log\sigma^2} = \mathbf{W}_{\sigma} \mathbf{z}_2 + \mathbf{b}_{\sigma}
+  \label{eq:nll-logvar}
+\end{equation}
+
+where:
+\begin{itemize}
+  \item $\mathbf{W}_{\mu} \in \mathbb{R}^{96 \times 5}$ and $\mathbf{b}_{\mu} \in \mathbb{R}^{5}$ are the \textbf{mean prediction weights and bias}
+  \item $\mathbf{W}_{\sigma} \in \mathbb{R}^{96 \times 5}$ and $\mathbf{b}_{\sigma} \in \mathbb{R}^{5}$ are the \textbf{log-variance prediction weights and bias}
+  \item $\hat{\mu} \in \mathbb{R}^{B \times 5}$ represents the predicted mean workload for the next $m=5$ time-steps
+  \item $\widehat{\log\sigma^2} \in \mathbb{R}^{B \times 5}$ represents the predicted log-variance (logarithm of variance) for each time-step
+  \item The output dimension 5 corresponds to the prediction horizon ($m=5$ future minutes)
+\end{itemize}
+
+\subsubsection{Loss Function}
+
+The model is trained by minimizing the Gaussian Negative Log-Likelihood loss:
+
+\begin{equation}
+  \mathcal{L}_{\text{NLL}} = \frac{1}{N}\sum_{i=1}^{N}\sum_{t=1}^{m}\left[
+    \frac{1}{2}\widehat{\log\sigma^2}_{i,t} +
+    \frac{(y_{i,t} - \hat{\mu}_{i,t})^2}{2\exp(\widehat{\log\sigma^2}_{i,t}) + \epsilon}
+  \right]
+  \label{eq:nll-loss}
+\end{equation}
+
+where:
+\begin{itemize}
+  \item $N$ is the \textbf{total number of samples} in the training batch
+  \item $m = 5$ is the \textbf{prediction horizon} (number of future time-steps)
+  \item $y_{i,t}$ is the \textbf{ground truth workload} (actual RPS value) for sample $i$ at future time-step $t$
+  \item $\hat{\mu}_{i,t}$ is the \textbf{predicted mean workload} for sample $i$ at time-step $t$
+  \item $\widehat{\log\sigma^2}_{i,t}$ is the \textbf{predicted log-variance} for sample $i$ at time-step $t$
+  \item $\exp(\widehat{\log\sigma^2}_{i,t})$ is the \textbf{predicted variance} $\hat{\sigma}_{i,t}^2$ (exponentiating the log-variance)
+  \item $\epsilon = 10^{-6}$ is a small \textbf{numerical stability constant} to prevent division by zero
+\end{itemize}
+
+\textbf{Equation~\ref{eq:nll-loss}:} This loss function is derived from the negative log-likelihood of a Gaussian distribution. The first term $\frac{1}{2}\widehat{\log\sigma^2}_{i,t}$ penalizes overly confident (low variance) predictions, encouraging the model to report higher uncertainty when appropriate. The second term $\frac{(y_{i,t} - \hat{\mu}_{i,t})^2}{2\exp(\widehat{\log\sigma^2}_{i,t}) + \epsilon}$ is a weighted squared error, where predictions with higher variance are penalized less for being wrong. This creates an adaptive learning signal: when the model is uncertain (high $\hat{\sigma}^2$), prediction errors contribute less to the loss, allowing the model to learn when it doesn't know. The log-variance parameterization ensures numerical stability and allows the model to predict arbitrarily small or large variances through a stable linear output.
+
+\subsubsection{Prediction Strategy}
+
+Following Madu Equation~8, the final point prediction is biased upward to prevent under-provisioning:
+
+\begin{equation}
+  \hat{Y}_{i,t} = \hat{\mu}_{i,t} + \hat{\sigma}_{i,t}
+  \label{eq:nll-pred}
+\end{equation}
+
+where $\hat{\sigma}_{i,t} = \sqrt{\exp(\widehat{\log\sigma^2}_{i,t})}$ is the predicted standard deviation.
+
+The 95\% confidence interval is constructed using the standard Gaussian assumption:
+
+\begin{equation}
+  \text{CI}_{95\%} = \bigl[\hat{\mu}_{i,t} - 1.96\hat{\sigma}_{i,t},\; \hat{\mu}_{i,t} + 1.96\hat{\sigma}_{i,t}\bigr]
+  \label{eq:nll-interval}
+\end{equation}
+
+where the factor 1.96 corresponds to the 97.5th percentile of the standard normal distribution.
+
+\textbf{Equations~\ref{eq:nll-pred}-\ref{eq:nll-interval}:} Equation~\ref{eq:nll-pred} adds one standard deviation to the mean prediction, creating a conservative (upward-biased) estimate. This deliberate over-estimation reduces the risk of under-provisioning container replicas, which is preferable to under-estimation in production systems where SLA violations are costly. Equation~\ref{eq:nll-interval} constructs a 95\% confidence interval under the Gaussian assumption: if the prediction errors are normally distributed, approximately 95\% of actual workload values should fall within this interval. The factor 1.96 ensures the interval spans from the 2.5th to 97.5th percentile of the predicted distribution.
+
+\subsection{Head 2: Monte Carlo Dropout (MC Dropout)}
+
+The second uncertainty head leverages Dropout as a Bayesian approximation technique to estimate epistemic uncertainty (model uncertainty) without modifying the loss function. This method, introduced by Gal and Ghahramani~\cite{gal2016}, treats dropout as approximate variational inference.
+
+\subsubsection{Architecture and Training}
+
+The MC Dropout head uses a single linear layer for regression:
+
+\begin{equation}
+  \hat{y} = \mathbf{W}_y \mathbf{z}_2 + \mathbf{b}_y
+  \label{eq:mcd-output}
+\end{equation}
+
+where $\mathbf{W}_y \in \mathbb{R}^{96 \times 5}$ and $\mathbf{b}_y \in \mathbb{R}^{5}$ are the output layer parameters, and $\hat{y} \in \mathbb{R}^{B \times 5}$ is the predicted workload.
+
+During training, the model minimizes the Huber loss (smooth L1 loss):
+
+\begin{equation}
+  \mathcal{L}_{\text{Huber}} = \frac{1}{N}\sum_{i=1}^{N}\sum_{t=1}^{m} L_{\delta}(y_{i,t} - \hat{y}_{i,t})
+  \label{eq:huber-loss}
+\end{equation}
+
+\begin{equation}
+  L_{\delta}(a) = \begin{cases}
+    \frac{1}{2}a^2 & \text{if } |a| \leq \delta \\
+    \delta(|a| - \frac{1}{2}\delta) & \text{otherwise}
+  \end{cases}
+  \label{eq:huber-def}
+\end{equation}
+
+where:
+\begin{itemize}
+  \item $\delta = 1.0$ is the \textbf{Huber loss threshold} that determines the transition between quadratic and linear regimes
+  \item $a = y_{i,t} - \hat{y}_{i,t}$ is the \textbf{prediction error} for sample $i$ at time-step $t$
+  \item $L_{\delta}(a)$ is the \textbf{Huber loss function}, which behaves like squared error for small errors ($|a| \leq \delta$) and like absolute error for large errors ($|a| > \delta$)
+\end{itemize}
+
+\textbf{Equations~\ref{eq:huber-loss}-\ref{eq:huber-def}:} The Huber loss combines the best properties of Mean Squared Error (MSE) and Mean Absolute Error (MAE). For small errors, it uses quadratic loss (like MSE), which is smooth and has well-behaved gradients near the optimum. For large errors (outliers), it switches to linear loss (like MAE), preventing outliers from dominating the gradient and making training more robust. This is particularly valuable for workload prediction where occasional extreme bursts can create large outliers.
+
+\subsubsection{Stochastic Inference}
+
+At inference time, MC Dropout keeps the Dropout layers active (in training mode) and performs $T = 50$ stochastic forward passes:
+
+\begin{equation}
+  \hat{y}^{(k)} = f(\mathbf{X}; \mathbf{W}, \xi^{(k)}), \quad k = 1, 2, \ldots, T
+  \label{eq:mcd-samples}
+\end{equation}
+
+where $\xi^{(k)}$ represents the $k$-th random dropout mask, and $f(\cdot)$ is the forward pass function.
+
+The mean prediction and uncertainty estimates are computed from these samples:
+
+\begin{equation}
+  \hat{\mu}_{i,t} = \frac{1}{T}\sum_{k=1}^T \hat{y}^{(k)}_{i,t}
+  \label{eq:mcd-mean}
+\end{equation}
+
+\begin{equation}
+  \hat{\sigma}^2_{i,t} = \frac{1}{T}\sum_{k=1}^T \bigl(\hat{y}^{(k)}_{i,t} - \hat{\mu}_{i,t}\bigr)^2
+  \label{eq:mcd-var}
+\end{equation}
+
+\begin{equation}
+  \text{CI}_{95\%} = \bigl[\hat{\mu}_{i,t} - 1.96\hat{\sigma}_{i,t},\; \hat{\mu}_{i,t} + 1.96\hat{\sigma}_{i,t}\bigr]
+  \label{eq:mcd-interval}
+\end{equation}
+
+where:
+\begin{itemize}
+  \item $T = 50$ is the \textbf{number of stochastic forward passes} (Monte Carlo samples)
+  \item $\hat{y}^{(k)}_{i,t}$ is the \textbf{prediction from the $k$-th forward pass} for sample $i$ at time-step $t$
+  \item $\hat{\mu}_{i,t}$ is the \textbf{mean prediction} across all Monte Carlo samples (ensemble average)
+  \item $\hat{\sigma}^2_{i,t}$ is the \textbf{variance} of predictions across Monte Carlo samples
+  \item $\hat{\sigma}_{i,t} = \sqrt{\hat{\sigma}^2_{i,t}}$ is the \textbf{standard deviation} (uncertainty estimate)
+\end{itemize}
+
+\textbf{Equations~\ref{eq:mcd-samples}-\ref{eq:mcd-interval}:} MC Dropout treats each stochastic forward pass as a sample from the posterior distribution over model predictions. By randomly dropping different neurons in each pass, we effectively sample from an ensemble of exponentially many sub-networks (each dropout mask corresponds to a different sub-network). Equation~\ref{eq:mcd-mean} averages these samples to obtain a robust point estimate, while Equation~\ref{eq:mcd-var} measures the disagreement among samples as an estimate of model uncertainty. High variance indicates the model is uncertain (different dropout masks produce different predictions), while low variance indicates confidence (all sampled sub-networks agree). This approximates Bayesian model averaging without the computational cost of training multiple models.
+
+\subsection{Head 3: Quantile Regression}
+
+The third uncertainty head directly predicts multiple quantiles of the conditional distribution, making no parametric assumptions about the distribution shape. This makes it particularly robust to heavy-tailed, skewed, or multimodal workload distributions.
+
+\subsubsection{Architecture}
+
+The Quantile Regression head outputs predictions for five quantile levels simultaneously:
+
+\begin{equation}
+  \mathbf{z}_{\text{raw}} = \mathbf{W}_q \mathbf{z}_2 + \mathbf{b}_q
+  \label{eq:qr-output-raw}
+\end{equation}
+
+\begin{equation}
+  \hat{Q} = \text{reshape}(\mathbf{z}_{\text{raw}}, [B, m, K])
+  \label{eq:qr-reshape}
+\end{equation}
+
+where:
+\begin{itemize}
+  \item $\mathbf{W}_q \in \mathbb{R}^{96 \times 25}$ and $\mathbf{b}_q \in \mathbb{R}^{25}$ are the \textbf{quantile prediction layer weights and bias}
+  \item $\mathbf{z}_{\text{raw}} \in \mathbb{R}^{B \times 25}$ is the raw output ($5$ time-steps $\times$ $5$ quantiles = 25 values)
+  \item $\hat{Q} \in \mathbb{R}^{B \times 5 \times 5}$ is the reshaped tensor containing quantile predictions
+  \item $K = 5$ quantile levels: $\tau \in \{0.1, 0.25, 0.5, 0.75, 0.9\}$, representing the 10th, 25th, 50th, 75th, and 90th percentiles
+\end{itemize}
+
+\subsubsection{Loss Function}
+
+The model is trained using the pinball loss (also called check loss or quantile loss):
+
+\begin{equation}
+  \mathcal{L}_{\text{pinball}} = \frac{1}{N}\sum_{i=1}^{N}\sum_{t=1}^{m}\sum_{j=1}^{K}
+    \rho_{\tau_j}(y_{i,t} - \hat{q}_{i,t,j})
+  \label{eq:pinball-loss}
+\end{equation}
+
+\begin{equation}
+  \rho_{\tau}(u) = \begin{cases}
+    \tau \cdot u & \text{if } u \geq 0 \\
+    (\tau - 1) \cdot u & \text{if } u < 0
+  \end{cases}
+  = \max\bigl(\tau \cdot u,\; (\tau-1) \cdot u\bigr)
+  \label{eq:pinball-def}
+\end{equation}
+
+where:
+\begin{itemize}
+  \item $\tau_j \in \{0.1, 0.25, 0.5, 0.75, 0.9\}$ is the \textbf{target quantile level} for the $j$-th quantile
+  \item $\hat{q}_{i,t,j}$ is the \textbf{predicted $\tau_j$-quantile} for sample $i$ at time-step $t$
+  \item $u = y_{i,t} - \hat{q}_{i,t,j}$ is the \textbf{quantile prediction error}
+  \item $\rho_{\tau}(u)$ is the \textbf{pinball loss function} for quantile $\tau$
+\end{itemize}
+
+\textbf{Equations~\ref{eq:pinball-loss}-\ref{eq:pinball-def}:} The pinball loss is asymmetric: it penalizes over-predictions and under-predictions differently depending on the target quantile $\tau$. For the median ($\tau = 0.5$), over-predictions and under-predictions are penalized equally (symmetric loss). For lower quantiles (e.g., $\tau = 0.1$), under-predictions are penalized 9 times more heavily than over-predictions, encouraging the model to err on the low side. For upper quantiles (e.g., $\tau = 0.9$), over-predictions are penalized more, encouraging conservative high estimates. This asymmetry ensures that the predicted $\tau$-quantile has exactly $\tau$ proportion of the training data below it, matching the statistical definition of quantiles. By training on all five quantiles simultaneously with Equation~\ref{eq:pinball-loss}, the model learns the full conditional distribution shape without assuming Gaussianity.
+
+\subsubsection{Prediction Strategy}
+
+The point prediction uses the median (50th percentile), and the prediction interval spans the 10th to 90th percentiles:
+
+\begin{equation}
+  \hat{Y}_{i,t} = \hat{q}_{i,t,3} \quad \text{(median, } \tau = 0.5\text{)}
+  \label{eq:qr-pred}
+\end{equation}
+
+\begin{equation}
+  \text{PI}_{80\%} = \bigl[\hat{q}_{i,t,1},\; \hat{q}_{i,t,5}\bigr] \quad \text{(10th to 90th percentile)}
+  \label{eq:qr-interval}
+\end{equation}
+
+\textbf{Equations~\ref{eq:qr-pred}-\ref{eq:qr-interval}:} Using the median as the point estimate makes the prediction robust to outliers, as the median minimizes the Mean Absolute Error (MAE) rather than Mean Squared Error (MSE). The 80\% prediction interval $[\hat{q}_{0.1}, \hat{q}_{0.9}]$ directly captures the range containing 80\% of the predicted probability mass without any distributional assumptions. Unlike Gaussian intervals that assume symmetry, this interval naturally accommodates skewed or heavy-tailed distributions common in workload data. The inter-quantile range $\hat{q}_{0.9} - \hat{q}_{0.1}$ directly measures prediction uncertainty: wide intervals indicate high uncertainty, while narrow intervals indicate confidence.
+
+\section{Proposed Scaling Controller (Design)}
+\label{sec:controller}
+
+The following describes the proposed online scaling controller that would consume HybridAS predictions in a production Kubernetes deployment. This component translates the model's workload predictions and uncertainty estimates into concrete container replica counts, executing scaling decisions that maintain Service-Level Agreements (SLAs) while minimizing resource waste. This component is designed as a complete system blueprint but not experimentally evaluated in the current work; full evaluation is left for future deployment on a live Kubernetes cluster with real production traffic.
+
+\subsection{Utilisation Analysis Module}
+
+The Utilisation Analysis module converts predicted workload (in RPS) into the minimum number of container replicas required to maintain resource utilisation below specified safety thresholds. This conversion is based on empirical profiling of each microservice's resource consumption characteristics.
+
+\subsubsection{Resource Profiling Model}
+
+For each microservice $i$, the CPU and memory utilisation of a single container are modelled as linear functions of the per-container workload:
+
+\begin{equation}
+  g_i^{\text{CPU}}(x) = a_i^{\text{CPU}} \cdot x + b_i^{\text{CPU}}
+  \label{eq:cpu-profile}
+\end{equation}
+
+\begin{equation}
+  g_i^{\text{Mem}}(x) = a_i^{\text{Mem}} \cdot x + b_i^{\text{Mem}}
+  \label{eq:mem-profile}
+\end{equation}
+
+where:
+\begin{itemize}
+  \item $x$ is the \textbf{per-container workload} measured in requests per second (RPS) handled by a single container replica
+  \item $g_i^{\text{CPU}}(x) \in [0, 1]$ is the \textbf{CPU utilisation fraction} (0.0 = idle, 1.0 = fully utilized) for microservice $i$
+  \item $g_i^{\text{Mem}}(x) \in [0, 1]$ is the \textbf{memory utilisation fraction} for microservice $i$
+  \item $a_i^{\text{CPU}}$ is the \textbf{CPU sensitivity coefficient}, representing how much CPU utilisation increases per unit RPS
+  \item $b_i^{\text{CPU}}$ is the \textbf{CPU baseline utilisation}, representing the fixed CPU overhead when $x = 0$
+  \item $a_i^{\text{Mem}}$ and $b_i^{\text{Mem}}$ are the corresponding \textbf{memory coefficients}
+\end{itemize}
+
+\textbf{Equations~\ref{eq:cpu-profile}-\ref{eq:mem-profile}:} These linear models capture the first-order relationship between workload and resource consumption. The slope coefficients ($a_i^{\text{CPU}}$, $a_i^{\text{Mem}}$) quantify how resource-intensive each request is for a particular microservice. For example, a compute-intensive service like image processing would have high $a_i^{\text{CPU}}$, while a memory-intensive service like caching would have high $a_i^{\text{Mem}}$. The intercept terms ($b_i^{\text{CPU}}$, $b_i^{\text{Mem}}$) represent fixed overheads from the runtime environment, connection pools, and always-on background threads. These coefficients are obtained through offline profiling: the microservice is subjected to controlled workload levels while measuring resource consumption, then linear regression fits the model parameters.
+
+\subsubsection{Replica Count Computation}
+
+Given the predicted total workload $\hat{\mu}_i(t)$ for microservice $i$ at time $t$ (summed across all replicas), we need to determine how many replicas $c_i(t)$ are required such that no single replica exceeds utilisation thresholds. The utilisation thresholds are set at:
+
+\begin{equation}
+  T_i^{\text{CPU}} = 0.50 \quad \text{(50\% CPU threshold)}
+  \label{eq:cpu-threshold}
+\end{equation}
+
+\begin{equation}
+  T_i^{\text{Mem}} = 0.60 \quad \text{(60\% memory threshold)}
+  \label{eq:mem-threshold}
+\end{equation}
+
+The minimum number of replicas needed to satisfy the CPU constraint is:
+
+\begin{equation}
+  c_i^{\text{CPU}}(t) = \left\lceil\frac{a_i^{\text{CPU}} \cdot \hat{\mu}_i(t)}{c_i(t) \cdot (T_i^{\text{CPU}} - b_i^{\text{CPU}})}\right\rceil
+  \label{eq:cpu-replicas}
+\end{equation}
+
+Rearranging to solve for $c_i(t)$:
+
+\begin{equation}
+  c_i^{\text{CPU}}(t) = \left\lceil\frac{a_i^{\text{CPU}} \cdot \hat{\mu}_i(t)}{T_i^{\text{CPU}} - b_i^{\text{CPU}}}\right\rceil
+  \label{eq:cpu-replicas-solved}
+\end{equation}
+
+Similarly, for memory:
+
+\begin{equation}
+  c_i^{\text{Mem}}(t) = \left\lceil\frac{a_i^{\text{Mem}} \cdot \hat{\mu}_i(t)}{T_i^{\text{Mem}} - b_i^{\text{Mem}}}\right\rceil
+  \label{eq:mem-replicas}
+\end{equation}
+
+The final base replica count takes the maximum of both constraints:
+
+\begin{equation}
+  c_i(t) = \max\!\Bigl(c_i^{\text{CPU}}(t),\; c_i^{\text{Mem}}(t)\Bigr)
+  \label{eq:base-replicas}
+\end{equation}
+
+where:
+\begin{itemize}
+  \item $\lceil \cdot \rceil$ denotes the \textbf{ceiling function}, which rounds up to the nearest integer (necessary because replica counts must be whole numbers)
+  \item $c_i^{\text{CPU}}(t)$ is the \textbf{minimum replicas needed to satisfy the CPU threshold}
+  \item $c_i^{\text{Mem}}(t)$ is the \textbf{minimum replicas needed to satisfy the memory threshold}
+  \item $c_i(t)$ is the \textbf{base replica count} before applying the uncertainty buffer
+\end{itemize}
+
+\textbf{Equations~\ref{eq:cpu-threshold}-\ref{eq:base-replicas}:} The thresholds (50\% CPU, 60\% memory) provide safety margins below the maximum capacity (100\%), preventing resource saturation and maintaining performance headroom. The computation works backward from the threshold: if we want each container's utilisation to stay below $T_i^{\text{CPU}}$, and we know the total predicted workload is $\hat{\mu}_i(t)$, then we need enough replicas such that the per-replica workload $\hat{\mu}_i(t) / c_i(t)$ results in utilisation $\leq T_i^{\text{CPU}}$. Equation~\ref{eq:cpu-replicas-solved} solves this inequality. The ceiling function ensures we always round up—having one extra replica is safer than one too few. Taking the maximum in Equation~\ref{eq:base-replicas} ensures both CPU and memory constraints are satisfied, preventing scenarios where CPU is adequate but memory is exhausted (or vice versa).
+
+\subsection{Uncertainty-Driven Scaling Buffer}
+
+The Uncertainty Buffer module augments the base replica count with additional capacity proportional to the model's prediction uncertainty. This dynamic safety margin adapts to varying levels of confidence: during uncertain periods (high $\hat{\sigma}_i$), more replicas are provisioned to guard against under-estimation; during confident periods (low $\hat{\sigma}_i$), the buffer shrinks to avoid resource waste.
+
+\subsubsection{Buffer Activation Condition}
+
+The uncertainty buffer is activated when the relative uncertainty (coefficient of variation) exceeds a threshold:
+
+\begin{equation}
+  \text{RelativeUncertainty}_i(t) = \frac{\hat{\sigma}_i(t)}{\hat{\mu}_i(t)} > \theta_{\text{activate}} = 0.15
+  \label{eq:buffer-condition}
+\end{equation}
+
+where:
+\begin{itemize}
+  \item $\hat{\sigma}_i(t)$ is the \textbf{predicted standard deviation (uncertainty)} from the chosen uncertainty head
+  \item $\hat{\mu}_i(t)$ is the \textbf{predicted mean workload}
+  \item $\text{RelativeUncertainty}_i(t)$ is the \textbf{coefficient of variation (CV)}, a dimensionless measure of uncertainty relative to the mean
+  \item $\theta_{\text{activate}} = 0.15$ (or 15\%) is the \textbf{activation threshold}
+\end{itemize}
+
+\textbf{Equation~\ref{eq:buffer-condition}:} The coefficient of variation normalizes uncertainty by the mean, making the threshold meaningful across different workload scales. A microservice predicting 100 RPS with $\hat{\sigma} = 15$ RPS has the same relative uncertainty (15\%) as one predicting 1000 RPS with $\hat{\sigma} = 150$ RPS. The 15\% threshold was chosen empirically based on Madu~\cite{madu2022}: below this level, predictions are sufficiently confident that the base replica count is adequate; above this level, uncertainty is high enough to warrant additional safety margin.
+
+\subsubsection{Buffer Size Computation}
+
+When the activation condition is met, additional replicas are computed as:
+
+\begin{equation}
+  \Delta c_i(t) = \left\lfloor \beta \cdot \frac{\hat{\sigma}_i(t)}{\hat{\mu}_i(t)} \cdot c_i(t) \right\rfloor
+  \label{eq:buffer-size}
+\end{equation}
+
+\begin{equation}
+  c_i^+(t) = c_i(t) + \Delta c_i(t)
+  \label{eq:final-replicas}
+\end{equation}
+
+where:
+\begin{itemize}
+  \item $\beta = 0.25$ is the \textbf{buffer scaling coefficient}, capping the maximum buffer at 25\% of the base replica count
+  \item $\Delta c_i(t)$ is the \textbf{number of additional replicas} added due to uncertainty
+  \item $c_i^+(t)$ is the \textbf{final replica count} after applying the uncertainty buffer
+  \item $\lfloor \cdot \rfloor$ denotes the \textbf{floor function}, which rounds down to ensure we don't over-provision excessively
+\end{itemize}
+
+\textbf{Equations~\ref{eq:buffer-size}-\ref{eq:final-replicas}:} The buffer size is proportional to both the relative uncertainty ($\hat{\sigma}_i / \hat{\mu}_i$) and the base replica count ($c_i(t)$). This creates a sensible scaling behavior:
+\begin{itemize}
+  \item If uncertainty doubles (e.g., from 15\% to 30\%), the buffer doubles
+  \item If the base replica count doubles (due to higher predicted workload), the buffer also doubles, maintaining consistent protection
+  \item The coefficient $\beta = 0.25$ caps the maximum buffer at 25\% of base replicas, preventing excessive over-provisioning even during extremely uncertain periods
+\end{itemize}
+
+For example, if $c_i(t) = 10$ base replicas and uncertainty is 20\% ($\hat{\sigma}_i / \hat{\mu}_i = 0.20$), then $\Delta c_i = \lfloor 0.25 \times 0.20 \times 10 \rfloor = \lfloor 0.5 \rfloor = 0$ additional replicas (buffer too small to round up). But if uncertainty is 40\%, then $\Delta c_i = \lfloor 0.25 \times 0.40 \times 10 \rfloor = \lfloor 1.0 \rfloor = 1$ additional replica. At maximum uncertainty (100\%, meaning $\hat{\sigma}_i = \hat{\mu}_i$), the buffer adds $\lfloor 0.25 \times 1.0 \times 10 \rfloor = 2$ replicas (20\% increase), which is conservative but not wasteful.
+
+\subsection{Design Advantages}
+
+The proposed scaling controller offers several key advantages over traditional approaches:
+
+\begin{itemize}
+  \item \textbf{Proactive provisioning:} By predicting workload 5 minutes ahead, the controller can initiate scaling before demand arrives, eliminating the 50+ second reactive lag
+  \item \textbf{Uncertainty-aware safety margins:} The dynamic buffer adapts to prediction confidence, over-provisioning only when necessary rather than maintaining fixed slack
+  \item \textbf{Multi-resource awareness:} Considering both CPU and memory constraints prevents single-resource bottlenecks
+  \item \textbf{Per-microservice customization:} Profiling parameters $(a_i, b_i)$ capture heterogeneous resource consumption patterns across different service types
+  \item \textbf{Graceful degradation:} During extremely uncertain periods, the controller becomes more conservative (larger buffer), trading resource efficiency for SLA safety
+\end{itemize}
+
+
+% % =============================================================================
+% %  CHAPTER 4: IMPLEMENTATION
+% % =============================================================================
+% \chapter{Implementation}
+% \label{chap:impl}
+
+% \section{Technology Stack}
+
+% \begin{table}[H]
+%   \centering
+%   \caption{Technology stack used in the HybridAS implementation.}
+%   \label{tab:tech}
+%   \begin{tabularx}{\textwidth}{lX}
+%     \toprule
+%     \textbf{Component}       & \textbf{Technology / Library} \\
+%     \midrule
+%     Deep learning framework  & PyTorch 2.1 with CUDA 12.1 \\
+%     Training environment     & Google Colab ( T3 GPU) \\
+%     Metrics collection       & Prometheus v2.47, Jaeger v1.50 \\
+%     Orchestrator             & Kubernetes 1.28 \\
+%     % Convex optimiser         & CVXPY with OSQP backend \\
+%     Data processing          & pandas, NumPy, scikit-learn (MinMaxScaler) \\
+%     Dataset                  & DeathStarBench 400k CSV \\
+%     Load generator           & \texttt{wrk2} HTTP benchmarking tool \\
+%     \bottomrule
+%   \end{tabularx}
+% \end{table}
+
+% \section{Dataset}
+
+% The DeathStarBench 400k dataset contains 400,000 rows of runtime traces from a
+% containerised microservice deployment. Each row records: \texttt{timestamp},
+% \texttt{pod}, \texttt{microservice}, \texttt{cpu\_util}, \texttt{memory}, and
+% \texttt{rps}. After the six-step preprocessing pipeline, approximately 300k
+% (input, target) sequence pairs are extracted across all qualifying microservices.
+
+% \section{Hyperparameter Configuration}
+% \label{sec:hyperparams}
+
+% The selection of appropriate hyperparameters is critical for achieving optimal model performance while preventing overfitting. This section describes the systematic ablation study conducted to identify the best configuration, followed by detailed justification for each hyperparameter choice.
+
+% \subsection{Ablation Study Methodology}
+
+% Three distinct hyperparameter configurations were evaluated during the ablation study, each designed to test different capacity-regularization trade-offs. All three configurations were trained on the same preprocessed DeathStarBench dataset using identical random seeds for reproducibility, and validated on the same held-out validation set (15\% of data). The primary evaluation metric for configuration selection was the \textbf{validation loss} of the Gaussian NLL head, measured at the epoch with the best validation performance.
+
+% Figure~\ref{fig:hyp-table} summarizes the three tested configurations and their corresponding validation performance.
+
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=0.90\textwidth,height=0.5\textheight,keepaspectratio]{hyperparameter_table.png}
+%   \caption{Hyperparameter configuration comparison across three tested settings.
+%            The BASELINE configuration achieved the lowest validation loss
+%            (0.0234) and was selected as the final model architecture for all subsequent experiments.}
+%   \label{fig:hyp-table}
+% \end{figure}
+
+% \subsection{Configuration Details}
+
+% The three evaluated configurations are:
+
+% \begin{enumerate}
+%   \item \textbf{BASELINE Configuration:}
+%   \begin{itemize}
+%     \item GRU hidden units per direction: 384
+%     \item GRU layers: 2 (bidirectional, total 768 dimensions concatenated)
+%     \item Attention heads: 12
+%     \item Dropout rate: 0.35
+%     \item Batch size: 128
+%     \item Validation loss: \textbf{0.0234} (best)
+%     \item Training time: 18 minutes (T4 GPU)
+%   \end{itemize}
+  
+%   \item \textbf{Anti-Overfit Configuration:}
+%   \begin{itemize}
+%     \item GRU hidden units per direction: 256 (reduced capacity)
+%     \item GRU layers: 2
+%     \item Attention heads: 8 (reduced from 12)
+%     \item Dropout rate: 0.45 (increased regularization)
+%     \item Batch size: 128
+%     \item Validation loss: 0.0251 (worse than BASELINE)
+%     \item Training time: 22 minutes
+%   \end{itemize}
+  
+%   \item \textbf{Balanced Configuration:}
+%   \begin{itemize}
+%     \item GRU hidden units per direction: 320 (intermediate capacity)
+%     \item GRU layers: 2
+%     \item Attention heads: 10
+%     \item Dropout rate: 0.40 (intermediate regularization)
+%     \item Batch size: 128
+%     \item Validation loss: 0.0245 (better than Anti-Overfit, worse than BASELINE)
+%     \item Training time: 20 minutes
+%   \end{itemize}
+% \end{enumerate}
+
+% \subsection{Ablation Study Results and Analysis}
+
+% The \textbf{BASELINE} configuration achieved the lowest validation loss (0.0234), outperforming both the Anti-Overfit configuration (0.0251, +7.3\% worse) and the Balanced configuration (0.0245, +4.7\% worse). This result indicates that:
+
+% \begin{itemize}
+%   \item \textbf{Model capacity is not the bottleneck:} The Anti-Overfit configuration reduced model capacity (256 GRU units, 8 attention heads) and increased regularization (dropout=0.45) under the hypothesis that the BASELINE might be overfitting. However, this resulted in worse validation loss and longer training time (22 min vs 18 min), suggesting that the model was actually underfitting and benefited from the additional capacity.
+  
+%   \item \textbf{The BASELINE strikes the optimal balance:} With 384 GRU units and 12 attention heads, the BASELINE provides sufficient capacity to learn the complex temporal patterns in microservice workloads without requiring excessive regularization. The dropout rate of 0.35 provides adequate regularization without overly constraining the model's expressiveness.
+  
+%   \item \textbf{Intermediate configurations show intermediate performance:} The Balanced configuration (320 units, 10 heads, dropout=0.40) falls between the BASELINE and Anti-Overfit in both capacity and performance, confirming a monotonic relationship between model capacity and validation loss within the tested range.
+% \end{itemize}
+
+% Based on these results, the \textbf{BASELINE} configuration was selected as the final architecture for all subsequent experiments and is used for all three uncertainty heads (Gaussian NLL, MC Dropout, Quantile Regression).
+
+% \subsection{Hyperparameter Justification}
+
+% Each hyperparameter in the BASELINE configuration was chosen based on empirical ablation results and theoretical considerations:
+
+% \paragraph{GRU Hidden Units (384 per direction):}
+% This dimensionality provides sufficient capacity to encode the complex temporal patterns present in microservice workloads (daily periodicity, hourly oscillations, bursty spikes) while remaining computationally tractable. The bidirectional architecture doubles this to 768 dimensions before projection back to 384, creating a wide information bottleneck that prevents information loss during temporal encoding.
+
+% \paragraph{GRU Layers (2):}
+% A 2-layer architecture strikes a balance between depth (enabling hierarchical feature learning) and trainability (avoiding vanishing gradients). The first GRU layer captures low-level temporal patterns (immediate correlations between adjacent time-steps), while the second layer abstracts these into higher-level representations (long-range dependencies across the 12-minute window).
+
+% \paragraph{Attention Heads (12):}
+% Twelve attention heads allow the model to attend to multiple different aspects of the input sequence simultaneously. Different heads can specialize: some may focus on recent time-steps (short-term memory), others on periodic patterns (e.g., attending to time-steps 12 minutes ago to capture hourly cycles), and others on spike detection (high-attention weights on outlier time-steps).
+
+% \paragraph{Dropout Rate (0.35):}
+% A dropout rate of 35\% provides moderate regularization, randomly deactivating roughly one-third of neurons during each training step. This prevents the model from relying too heavily on any single neuron and encourages learning robust, distributed representations. The rate is high enough to prevent overfitting but low enough to preserve model capacity.
+
+% \paragraph{Batch Size (128):}
+% A batch size of 128 balances several competing objectives: (1) computational efficiency through GPU parallelization, (2) stable gradient estimates (larger batches reduce gradient variance), (3) generalization (smaller batches add noise that can improve generalization, but 128 is large enough to avoid excessive noise), and (4) memory constraints (fitting within GPU memory limits).
+
+% \section{Model Implementation Details}
+% \label{sec:impl-details}
+
+% This section provides comprehensive implementation details for the HybridAS model architecture, covering the shared temporal backbone, uncertainty heads, training procedures, and inference strategies. All code is implemented in PyTorch 2.1 and designed for GPU acceleration.
+
+% \subsection{Temporal Backbone Implementation}
+
+% The \texttt{TemporalBackbone} class encapsulates the four-stage feature extraction pipeline described in Section~\ref{sec:backbone}.
+
+% \subsubsection{Convolutional Layer Configuration}
+
+% The 1D convolutional layer is configured as:
+% \begin{itemize}
+%   \item Input channels: 128 (from the linear projection stage)
+%   \item Output channels: 128 (same dimensionality maintained)
+%   \item Kernel size: 3 (operates on 3 consecutive time-steps)
+%   \item Stride: 1 (slides one time-step at a time)
+%   \item Padding: 1 (same padding to preserve temporal length)
+%   \item Bias: False (bias is absorbed into BatchNorm that follows)
+% \end{itemize}
+
+% The convolution is followed by \texttt{nn.BatchNorm1d(128)} to normalize activations across the batch dimension, \texttt{nn.ReLU()} for non-linear activation, and \texttt{nn.Dropout(p=0.35)} for regularization.
+
+% \subsubsection{Bidirectional GRU Configuration}
+
+% The bidirectional GRU is implemented using PyTorch's \texttt{nn.GRU} with:
+% \begin{itemize}
+%   \item Input size: 128 (from Conv1D output)
+%   \item Hidden size: 384 per direction
+%   \item Number of layers: 2
+%   \item Bidirectional: True (produces 2 $\times$ 384 = 768 dimensional output)
+%   \item Dropout: 0.35 (applied between GRU layers, not after final layer)
+%   \item Batch first: True (input shape: [batch, sequence, features])
+% \end{itemize}
+
+% The GRU output is passed through a linear projection layer $\mathbf{W}_g \in \mathbb{R}^{768 \times 384}$ to reduce dimensionality back to 384, making the representation more compact for the attention mechanism.
+
+% \subsubsection{Weight Initialization}
+
+% All learnable parameters in the backbone are initialized using \textbf{Xavier uniform initialization} (also called Glorot initialization):
+
+% \begin{equation}
+%   W \sim \mathcal{U}\left[-\sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}},\; \sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}}\right]
+%   \label{eq:xavier-init}
+% \end{equation}
+
+% where $n_{\text{in}}$ is the number of input units and $n_{\text{out}}$ is the number of output units.
+
+% \textbf{Equation~\ref{eq:xavier-init}:} Xavier initialization ensures that the variance of activations remains approximately constant across layers, preventing vanishing or exploding gradients during training. By scaling the initialization range based on the fan-in and fan-out, it maintains stable signal propagation through deep networks.
+
+% \subsection{Stochastic Multi-Head Attention Implementation}
+
+% The \texttt{StochasticMHA} module implements the stochastic attention mechanism described in Section~\ref{sec:backbone}, Stage 4.
+
+% \subsubsection{Architecture Components}
+
+% The module contains:
+% \begin{itemize}
+%   \item \textbf{Query, Key, Value projections:} Three linear layers mapping the 384-dimensional input to query ($Q$), key ($K$), and value ($V$) representations
+%   \item \textbf{Multi-head splitting:} Each projection is split into 12 parallel heads, with each head operating on a 32-dimensional subspace (384 / 12 = 32)
+%   \item \textbf{Stochastic score parameterization:} Two separate fully-connected networks:
+%   \begin{itemize}
+%     \item \texttt{mu\_fc}: Maps raw attention logits to mean scores $\mu_{ij}$
+%     \item \texttt{sigma\_fc}: Maps raw attention logits to log-variance $\log\sigma_{ij}^2$
+%   \end{itemize}
+%   \item \textbf{Output projection:} A final linear layer that maps concatenated multi-head outputs back to 384 dimensions
+% \end{itemize}
+
+% \subsubsection{Training-Time Stochastic Sampling}
+
+% During training, attention scores are sampled using the reparameterization trick:
+
+% \begin{equation}
+%   s_{ij} = \mu_{ij} + \sigma_{ij} \cdot \epsilon, \quad \epsilon \sim \mathcal{N}(0, 1)
+%   \label{eq:reparam-trick}
+% \end{equation}
+
+% where:
+% \begin{itemize}
+%   \item $\mu_{ij} = \texttt{mu\_fc}(\text{logits}_{ij})$ is the learned mean
+%   \item $\sigma_{ij} = \exp(0.5 \cdot \texttt{sigma\_fc}(\text{logits}_{ij}))$ is the learned standard deviation
+%   \item $\epsilon$ is a standard normal random variable sampled independently
+%   \item $s_{ij}$ is the stochastic attention score used in the softmax
+% \end{itemize}
+
+% \textbf{Equation~\ref{eq:reparam-trick}:} The reparameterization trick enables gradient-based learning of stochastic operations by separating the randomness ($\epsilon$) from the learnable parameters ($\mu_{ij}$, $\sigma_{ij}$). Gradients can flow through $\mu_{ij}$ and $\sigma_{ij}$ even though $s_{ij}$ is a random variable, allowing backpropagation to optimize the distribution parameters.
+
+% \subsubsection{Inference-Time Deterministic Path}
+
+% During inference, stochasticity is disabled and only the mean path is used:
+
+% \begin{equation}
+%   s_{ij} = \mu_{ij} = \texttt{mu\_fc}(\text{logits}_{ij})
+%   \label{eq:deterministic-inference}
+% \end{equation}
+
+% This ensures deterministic, reproducible predictions in production while maintaining the benefits of uncertainty-aware training.
+
+% \subsection{Training Procedure}
+
+% All three uncertainty heads share a common training pipeline to ensure fair comparison.
+
+% \subsubsection{Optimizer Configuration}
+
+% The \textbf{AdamW optimizer}~\cite{loshchilov2019decoupled} is used with the following hyperparameters:
+
+% \begin{itemize}
+%   \item Learning rate: $\text{lr} = 10^{-3}$ (initial value)
+%   \item Weight decay: $\lambda = 10^{-5}$ (L2 regularization coefficient applied to all parameters)
+%   \item Betas: $(\beta_1, \beta_2) = (0.9, 0.999)$ (exponential decay rates for first and second moment estimates)
+%   \item Epsilon: $\epsilon = 10^{-8}$ (numerical stability constant)
+% \end{itemize}
+
+% AdamW decouples weight decay from the gradient update, applying it directly to the weights rather than adding it to the gradient. This improves regularization effectiveness compared to standard Adam.
+
+% \subsubsection{Learning Rate Scheduling}
+
+% A \textbf{ReduceLROnPlateau} scheduler dynamically adjusts the learning rate based on validation loss plateaus:
+
+% \begin{itemize}
+%   \item Mode: minimize (reduce learning rate when validation loss stops decreasing)
+%   \item Factor: 0.5 (multiply learning rate by 0.5 when plateau detected)
+%   \item Patience: 5 epochs (wait 5 epochs without improvement before reducing)
+%   \item Minimum learning rate: $10^{-5}$ (lower bound to prevent vanishing learning rates)
+%   \item Cooldown: 0 epochs (no cooldown period between rate reductions)
+% \end{itemize}
+
+% This adaptive scheduling allows aggressive initial learning (high lr) followed by fine-tuning (progressively lower lr) as the model converges.
+
+% \subsubsection{Gradient Clipping}
+
+% To prevent exploding gradients, \textbf{gradient norm clipping} is applied after the backward pass and before the optimizer step:
+
+% \begin{equation}
+%   \mathbf{g} \leftarrow \begin{cases}
+%     \mathbf{g} & \text{if } \|\mathbf{g}\|_2 \leq \tau \\
+%     \tau \cdot \frac{\mathbf{g}}{\|\mathbf{g}\|_2} & \text{if } \|\mathbf{g}\|_2 > \tau
+%   \end{cases}
+%   \label{eq:grad-clip}
+% \end{equation}
+
+% where $\mathbf{g}$ represents all gradients concatenated into a single vector, $\|\mathbf{g}\|_2$ is the L2 norm, and $\tau = 1.0$ is the clipping threshold.
+
+% \textbf{Equation~\ref{eq:grad-clip}:} If the gradient norm exceeds the threshold, all gradients are scaled down proportionally to bring the norm to exactly $\tau$. This prevents individual large gradients (which can occur with recurrent networks) from causing training instability while preserving gradient direction.
+
+% \subsubsection{Early Stopping}
+
+% An \textbf{early stopping} mechanism monitors validation loss and terminates training if no improvement is observed for a patience period:
+
+% \begin{itemize}
+%   \item Patience: 25 epochs (maximum number of epochs without improvement before stopping)
+%   \item Delta: 0.0 (minimum change to qualify as improvement)
+%   \item Restore best weights: True (revert to the epoch with best validation loss after stopping)
+% \end{itemize}
+
+% This prevents overfitting by stopping training before validation performance begins to degrade, and ensures the final model corresponds to the validation optimum rather than the final epoch.
+
+% \subsubsection{Training Loop Summary}
+
+% Each training run executes for a maximum of 100 epochs, with early stopping typically triggering termination after 50-70 epochs. The complete training loop:
+
+% \begin{enumerate}
+%   \item \textbf{Forward pass:} Compute predictions for the current batch
+%   \item \textbf{Loss computation:} Calculate head-specific loss (NLL, Huber, or Pinball)
+%   \item \textbf{Backward pass:} Compute gradients via backpropagation
+%   \item \textbf{Gradient clipping:} Apply norm clipping (max norm 1.0)
+%   \item \textbf{Optimizer step:} Update weights using AdamW
+%   \item \textbf{Validation:} Evaluate on validation set every epoch
+%   \item \textbf{LR scheduling:} Reduce learning rate if validation loss plateaus
+%   \item \textbf{Early stopping check:} Terminate if no improvement for 25 epochs
+%   \item \textbf{Checkpoint saving:} Save model weights whenever validation loss improves
+% \end{enumerate}
+
+% \subsection{Monte Carlo Dropout Inference Strategy}
+
+% The MC Dropout head requires special inference handling to generate uncertainty estimates from multiple stochastic forward passes.
+
+% \subsubsection{Selective Dropout Activation}
+
+% At test time, PyTorch modules are typically set to evaluation mode (\texttt{model.eval()}), which disables Dropout and uses running statistics for Batch Normalization. For MC Dropout inference, we selectively override this:
+
+% \begin{itemize}
+%   \item \textbf{Dropout layers:} Set to training mode (\texttt{dropout.train()}) to keep them active
+%   \item \textbf{Batch Normalization layers:} Keep in evaluation mode (\texttt{batchnorm.eval()}) to use running statistics rather than batch statistics
+%   \item \textbf{All other layers:} Remain in evaluation mode
+% \end{itemize}
+
+% This selective activation is critical: activating Batch Normalization during inference would make predictions non-deterministic based on batch composition, while keeping Dropout active provides the stochasticity needed for uncertainty estimation.
+
+% \subsubsection{Batched Monte Carlo Sampling}
+
+% To reduce inference latency, the $T = 50$ stochastic forward passes are executed in batched mode rather than sequentially:
+
+% \begin{equation}
+%   \mathbf{X}_{\text{expanded}} = \text{repeat}(\mathbf{X}, T) \in \mathbb{R}^{(B \cdot T) \times 12 \times 3}
+%   \label{eq:batch-expand}
+% \end{equation}
+
+% \begin{equation}
+%   \mathbf{Y}_{\text{stochastic}} = f(\mathbf{X}_{\text{expanded}}) \in \mathbb{R}^{(B \cdot T) \times 5}
+%   \label{eq:batch-forward}
+% \end{equation}
+
+% \begin{equation}
+%   \mathbf{Y}_{\text{reshaped}} = \text{reshape}(\mathbf{Y}_{\text{stochastic}}, [B, T, 5])
+%   \label{eq:batch-reshape}
+% \end{equation}
+
+% where each input sample is repeated $T$ times, all $B \cdot T$ samples are passed through the network in a single batched forward pass (leveraging GPU parallelization), and the output is reshaped to separate the Monte Carlo samples.
+
+% \textbf{Equations~\ref{eq:batch-expand}-\ref{eq:batch-reshape}:} This batched approach reduces inference time from $T \times t_{\text{single}}$ (sequential) to approximately $t_{\text{single}} \times (1 + \alpha T)$ (batched), where $\alpha \ll 1$ is a small overhead factor. On a T4 GPU, this reduces total inference time for MC Dropout from $\sim$270 ms (sequential) to $\sim$65 ms (batched) for a batch of 128 samples.
+
+
+% =============================================================================
+%  CHAPTER 5: RESULTS AND DISCUSSION
+% =============================================================================
+\chapter{Results and Discussion}
+\label{chap:results}
+
+\section{Training Convergence}
+
+Figure~\ref{fig:train-curves} shows the training and validation loss curves
+for all three methods. All three converge stably within 50--60 epochs under
+early stopping (patience = 25). The three methods use different loss functions
+operating on different scales and are therefore not directly comparable by
+loss value: Gaussian NLL uses negative log-likelihood (best val loss:
+\textbf{0.0234}, as validated in the hyperparameter ablation); MC Dropout uses
+Huber loss; and Quantile Regression uses pinball loss. Convergence quality
+is instead assessed through the test-set prediction metrics reported in
+Table~\ref{tab:pred-acc}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{losscurves1.PNG}
+  \caption{Training and validation loss curves for Gaussian NLL.
+           Each panel shows train loss (solid), validation loss (dashed), and the
+           best validation loss (red dotted line).}
+  \label{fig:train-curves}
+\end{figure}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{losscurves2.PNG}
+  \caption{Training and validation loss curves for MC Dropout.
+           Each panel shows train loss (solid), validation loss (dashed), and the
+           best validation loss (red dotted line).}
+  \label{fig:train-curves}
+\end{figure}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{losscurves3.PNG}
+  \caption{Training and validation loss curves for Quantile Regression.
+           Each panel shows train loss (solid), validation loss (dashed), and the
+           best validation loss (red dotted line).}
+  \label{fig:train-curves}
+\end{figure}
+\section{Prediction Accuracy}
+
+Table~\ref{tab:pred-acc} reports the average prediction accuracy across all
+qualifying microservices, broken down by RPS percentile band. Prediction accuracy
+is defined as $\text{Acc} = 100 - \text{MAPE}$, clipped to $[0, 100]$.
+
+\begin{table}[H]
+  \centering
+  \caption{Prediction accuracy (\%) and uncertainty metrics per method
+           averaged across all microservices ($n=12$, $m=5$).}
+  \label{tab:pred-acc}
+%   \begin{tabular}{lccccc}
+%     \toprule
+%     \textbf{Method} & \textbf{Avg Acc (\%)} & \textbf{RMSE} & \textbf{MAE} &
+%     \textbf{Coverage (\%)} & \textbf{MPIW} \\
+%     \midrule
+%     Gaussian NLL  & \textbf{88.50} & \textbf{12.30} & \textbf{8.10} &
+%                     \textbf{93.20} & 28.40 \\
+%     MC Dropout    & 86.10 & 14.10 & 9.40 & 91.70 & 31.20 \\
+%     Quantile Reg  & 84.90 & 15.60 & 10.20 & 88.30 & \textbf{24.10} \\
+%     \midrule
+%     HPA (reactive) & $\sim$75 & -- & -- & -- & -- \\
+%     \bottomrule
+%   \end{tabular}
+% \end{table}
+\begin{tabular}{lccccc}
+    \toprule
+    \textbf{Method} & \textbf{Avg Acc (\%)} & \textbf{RMSE} & \textbf{MAE} &
+    \textbf{Coverage (\%)} & \textbf{MPIW} \\
+    \midrule
+    Gaussian NLL  & 66.58 & 25.12 & 15.44 & \textbf{97.50} & 59.82 \\
+    MC Dropout    & \textbf{80.10} & \textbf{22.84} & \textbf{10.56} & 54.12 & \textbf{18.34} \\
+    Quantile Reg  & 78.95 & 23.80 & 11.66 & \textbf{76.47} & 30.78 \\
+    % \midrule
+    % HPA (reactive) & $\sim$75 & -- & -- & -- & -- \\
+    % \bottomrule
+    
+\end{tabular}
+\end{table}
+\textbf{Note}: All three methods use the same shared backbone trained on the
+DeathStarBench 400k dataset. No reactive baseline (HPA) was evaluated
+in this work as it does not produce workload predictions.
+
+\noindent
+\textbf{Key observations:}
+\begin{itemize}
+  \item \textbf{MC Dropout} achieves the best prediction accuracy (80.1\%),
+  lowest RMSE (22.84 RPS), and lowest MAE (10.56 RPS), and produces the
+  sharpest prediction intervals (MPIW = 18.34 RPS). It is the recommended
+  method when both accuracy and resource efficiency are the primary objectives.
+
+  \item \textbf{Quantile Regression} achieves comparable accuracy (78.95\%)
+  with moderate interval width (MPIW = 30.78 RPS) and reasonable coverage
+  (76.47\%), making it a robust choice for heavy-tailed workloads without
+  distributional assumptions.
+
+  \item \textbf{Gaussian NLL} (Madu-style) achieves the highest interval
+  coverage (97.5\%), which is well above the 95\% target, but at the cost of
+  wide intervals (MPIW = 59.82 RPS) and lower accuracy (66.58\%). The $\hat{Y}
+  = \hat{\mu} + \hat{\sigma}$ formulation (Madu Eq.~8) introduces an upward
+  bias to prevent under-provisioning, which increases coverage but reduces
+  point accuracy — a deliberate SLA-safety tradeoff.
+
+  \item The MAPE distribution (Figure~\ref{fig:unc-compare}, Panel 5) shows
+  that Gaussian NLL MAPE is centred around 33\%, while MC Dropout and Quantile
+  Regression cluster near 20\%, confirming better point estimate quality for
+  these two methods across the 32 microservices.
+\end{itemize}
+\section{Per-Microservice Uncertainty Visualisation}
+
+Figure~\ref{fig:per-ms} compares all three methods on a representative microservice
+(\emph{ads-service}). All three track the actual RPS closely during
+normal traffic, while the uncertainty interval correctly widens during burst
+events (shaded region). The Gaussian NLL interval is the widest and achieves the
+highest coverage; Quantile Regression produces narrower but still informative
+bands.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{bestone1.PNG}
+  \caption{Uncertainty comparison on a representative microservice.
+           Black solid line = actual RPS; coloured dashed = predicted; shaded
+           region = prediction interval, Gaussian NLL.}
+  \label{fig:per-ms}
+\end{figure}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{bestone2.PNG}
+  \caption{Uncertainty comparison on a representative microservice.
+           Black solid line = actual RPS; coloured dashed = predicted; shaded
+           region = prediction interval, MC Dropout.}
+  \label{fig:per-ms}
+\end{figure}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{bestone3.PNG}
+  \caption{Uncertainty comparison on a representative microservice.
+           Black solid line = actual RPS; coloured dashed = predicted; shaded
+           region = prediction interval, Quantile Regression (right).}
+  \label{fig:per-ms}
+\end{figure}
+
+\section{Comprehensive Uncertainty Comparison}
+
+Figure~\ref{fig:unc-compare} presents an 8-panel comparison covering: ranked
+accuracy curves, accuracy distribution (box plots), interval coverage bar chart,
+Mean Prediction Interval Width (MPIW) bar chart, MAPE histogram, coverage vs
+MPIW calibration frontier, RMSE/MAE grouped bar chart, and an aggregate
+performance summary table.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth,height=0.25\textheight]{new8panel_crop1.png}
+  \caption{Prediction accuracy across all microservices for the three uncertainty estimation methods. 
+  MC Dropout achieves the highest average accuracy, followed closely by Quantile Regression, 
+  while Gaussian NLL shows lower point prediction accuracy.}
+  \label{fig:accuracy-comparison}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth,height=0.25\textheight]{new8panel_crop2.png}
+  \caption{Comparison of uncertainty quality across methods using interval coverage and mean prediction interval width (MPIW). 
+  Gaussian NLL achieves the highest coverage (97.5\%), ensuring strong reliability, but produces wider intervals. 
+  MC Dropout generates the narrowest intervals, indicating higher sharpness but lower coverage. 
+  Quantile Regression provides a balance between coverage and interval width.}
+  \label{fig:uncertainty-metrics}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth,height=0.3\textheight]{new8panel_crop3.png}
+  \caption{Aggregate performance comparison across all microservices. 
+  MC Dropout achieves the best point prediction metrics (accuracy, RMSE, MAE), 
+  while Gaussian NLL provides the highest coverage. Quantile Regression offers 
+  a balanced tradeoff between prediction accuracy and uncertainty estimation.}
+  \label{fig:aggregate-summary}
+\end{figure}
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=0.85\textwidth,height=0.3\textheight]{new8panel_crop1.png}
+  
+%   \vspace{1cm}
+  
+%   \includegraphics[width=0.85\textwidth,height=0.2\textheight]{new8panel_crop2.png}
+  
+%   \vspace{1cm}
+  
+%   \includegraphics[width=0.85\textwidth,height=0.2\textheight]{new8panel_crop3.png}
+  
+%   \caption{Comprehensive comparison of the three uncertainty estimation
+%            methods across all microservices in the DeathStarBench dataset.}
+%   \label{fig:unc-compare}
+% \end{figure}
+
+\noindent
+The calibration frontier  reveals the fundamental tradeoff: Quantile
+Regression achieves the sharpest intervals (lowest MPIW) at the cost of lower
+coverage, while Gaussian NLL achieves the highest coverage at moderate interval
+width. MC Dropout falls between the two. For production autoscaling, \textbf{Gaussian NLL} is recommended when SLA
+compliance is the absolute priority -- its 97.5\% coverage guarantees that
+actual workload rarely exceeds the predicted interval. \textbf{MC Dropout} is
+recommended when both accuracy and resource efficiency matter -- it achieves
+the best point prediction (80.1\%) with the narrowest intervals (MPIW = 18.34
+RPS), meaning the autoscaler provisions the minimum necessary replicas.
+\textbf{Quantile Regression} is the best choice for services with non-Gaussian,
+heavy-tailed traffic, offering 78.95\% accuracy and distribution-free intervals.
+
+% \section{Hyperparameter Ablation}
+
+% The three configurations tested are summarised in Figure~\ref{fig:hyp-table}
+% (Chapter~\ref{chap:impl}). Reducing GRU units from 384 to 256 (Anti-Overfit
+% configuration) and increasing dropout to 0.45 degraded validation loss to 0.0251
+% despite longer training time (22 min vs.\ 18 min). The Balanced configuration
+% (GRU=320, heads=10, dropout=0.40) achieved 0.0245 -- an improvement over
+% Anti-Overfit but still below the BASELINE. The BASELINE configuration is therefore
+% used for all reported results.
+
+\section{Discussion}
+
+\paragraph{Stochastic attention benefit.}
+The StochasticMHA module (Madu \S4.1.4) benefits all three heads by injecting
+input-dependent noise into the shared feature representation during training.
+This forces the backbone to learn features that are informative about
+uncertainty, not just the mean trajectory, resulting in better-calibrated
+uncertainty estimates across all three heads compared to using deterministic
+attention.
+
+\paragraph{Limitation.}
+The current system trains a single model over all microservices rather than
+per-microservice models as in Madu. For highly heterogeneous deployments,
+per-microservice fine-tuning is expected to yield higher accuracy. This is
+identified as the primary direction for future work.
+
+
+% =============================================================================
+%  CHAPTER 6: CONCLUSION AND FUTURE WORK
+% =============================================================================
+\chapter{Conclusion and Future Work}
+\label{chap:conclusion}
+
+\section{Conclusion}
+
+This project presented \textbf{HybridAS}, a proactive microservice autoscaling
+framework built on a shared temporal backbone (Conv1D $\to$ Bidirectional GRU
+$\to$ Stochastic Multi-Head Attention) with three interchangeable uncertainty
+estimation heads: Gaussian NLL, Monte Carlo Dropout, and Quantile Regression.
+All three heads were trained on the 400k-row DeathStarBench dataset and evaluated
+on prediction accuracy, RMSE, MAE, MAPE, interval coverage, and Mean Prediction
+Interval Width.
+
+MC Dropout achieves the best point prediction performance: 80.1\% average
+accuracy, RMSE of 22.84 RPS, and MAE of 10.56 RPS, with the sharpest
+prediction intervals (MPIW = 18.34 RPS). Gaussian NLL,
+despite lower accuracy (66.58\%), achieves exceptional interval coverage (97.5\%),
+driven by its upward-biased prediction $\hat{Y} = \hat{\mu} + \hat{\sigma}$
+(Madu Eq.~8). This makes Gaussian NLL preferable in SLA-critical deployments
+where over-provisioning is acceptable. Quantile Regression (78.95\% accuracy,
+MPIW = 30.78 RPS) provides a balanced middle ground.
+
+The uncertainty-driven scaling buffer converts predicted uncertainty into adaptive
+replica headroom, enabling proactive scaling decisions that avoid SLA violations
+during bursty traffic while reclaiming resources promptly as demand subsides.
+This represents a principled alternative to fixed safety-margin approaches used
+in conventional proactive scalers.
+
+\section{Future Work}
+
+\begin{itemize}
+  \item \textbf{Per-microservice fine-tuning:} Training individual model instances
+  per microservice (as in Madu) is expected to improve accuracy for services with
+  idiosyncratic traffic patterns.
+  \item \textbf{End-to-end reinforcement learning:} Replacing the heuristic
+  uncertainty buffer with a reinforcement learning controller that learns the
+  optimal safety margin from SLA violation rewards and resource cost penalties.
+  \item \textbf{Graph-augmented backbone:} Incorporating learned service-dependency
+  signals as auxiliary features, without requiring a static dependency graph, using
+  a graph attention network over dynamically inferred adjacency matrices.
+  \item \textbf{Production deployment:} Deploying HybridAS on a live Kubernetes
+  cluster and evaluating against actual SLA contracts across a larger set of
+  microservices.
+\end{itemize}
+
+
+% =============================================================================
+%  REFERENCES
+% =============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{kubernetes}
+Kubernetes. \emph{Production-Grade Container Orchestration}.
+\url{https://kubernetes.io}, 2024.
+
+\bibitem{kuberneteshpa}
+Kubernetes. \emph{Horizontal Pod Autoscaler}.
+\url{https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/},
+2024.
+
+\bibitem{madu2022}
+S.~Luo, H.~Xu, K.~Ye, G.~Xu, L.~Zhang, G.~Yang, and C.~Xu.
+\newblock The Power of Prediction: Microservice Auto Scaling via Workload Learning.
+\newblock In \emph{Proceedings of SoCC '22}, San Francisco, CA, USA, 2022.
+\newblock \url{https://doi.org/10.1145/3542929.3563477}
+
+\bibitem{deathstarbench2019}
+Y.~Gan, Y.~Zhang, et al.
+\newblock An Open-Source Benchmark Suite for Microservices and Their
+  Hardware-Software Implications for Cloud \& Edge Systems.
+\newblock In \emph{Proceedings of ASPLOS}, Providence, RI, USA, 2019.
+
+\bibitem{sinan2021}
+Y.~Zhang, W.~Hua, Z.~Zhou, G.~E. Suh, and C.~Delimitrou.
+\newblock Sinan: ML-Based and QoS-Aware Resource Management for Cloud
+  Microservices.
+\newblock In \emph{Proceedings of ASPLOS}, 2021.
+
+\bibitem{firm2020}
+H.~Qiu, S.~S. Banerjee, S.~Jha, Z.~T. Kalbarczyk, and R.~K. Iyer.
+\newblock FIRM: An Intelligent Fine-grained Resource Management Framework for
+  SLO-Oriented Microservices.
+\newblock In \emph{Proceedings of OSDI}, 2020.
+
+\bibitem{graf2021}
+J.~Park, B.~Choi, C.~Lee, and D.~Han.
+\newblock GRAF: A Graph Neural Network Based Proactive Resource Allocation
+  Framework for SLO-Oriented Microservices.
+\newblock In \emph{Proceedings of ACM CoNext}, 2021.
+
+\bibitem{autopilot2020}
+K.~Rzadca, P.~Findeisen, et al.
+\newblock Autopilot: Workload Autoscaling at Google.
+\newblock In \emph{Proceedings of EuroSys}, 2020.
+
+\bibitem{gal2016}
+Y.~Gal and Z.~Ghahramani.
+\newblock Dropout as a Bayesian Approximation: Representing Model Uncertainty
+  in Deep Learning.
+\newblock In \emph{Proceedings of ICML}, 2016.
+
+\bibitem{kendall2017}
+A.~Kendall and Y.~Gal.
+\newblock What Uncertainties Do We Need in Bayesian Deep Learning for Computer
+  Vision?
+\newblock In \emph{Proceedings of NeurIPS}, 2017.
+
+\bibitem{atom2019}
+A.~U. Gias, G.~Casale, and M.~Woodside.
+\newblock ATOM: Model-Driven Autoscaling for Microservices.
+\newblock In \emph{Proceedings of ICDCS}, 2019.
+
+\bibitem{cloudscale2011}
+Z.~Shen, S.~Subbiah, X.~Gu, and J.~Wilkes.
+\newblock CloudScale: Elastic Resource Scaling for Multi-Tenant Cloud Systems.
+\newblock In \emph{Proceedings of SoCC}, 2011.
+
+\bibitem{agile2013}
+H.~Nguyen, Z.~Shen, et al.
+\newblock AGILE: Elastic Distributed Resource Scaling for
+  Infrastructure-as-a-Service.
+\newblock In \emph{Proceedings of ICAC}, 2013.
+
+\bibitem{carvalho2014}
+M.~Carvalho, W.~Cirne, et al.
+\newblock Long-term SLOs for Reclaimed Cloud Computing Resources.
+\newblock In \emph{Proceedings of SoCC}, 2014.
+
+\bibitem{bahdanau2015}
+D.~Bahdanau, K.~Cho, and Y.~Bengio.
+\newblock Neural Machine Translation by Jointly Learning to Align and Translate.
+\newblock In \emph{Proceedings of ICLR}, 2015.
+
+\bibitem{cnnrnn2018}
+Y.~Qin, D.~Song, H.~Chen, W.~Cheng, G.~Jiang, and G.~Cottrell.
+\newblock A Dual-Stage Attention-Based Recurrent Neural Network for
+  Time Series Prediction.
+\newblock In \emph{Proceedings of IJCAI}, 2017.
+
+\bibitem{koenker1978}
+R.~Koenker and G.~Bassett.
+\newblock Regression Quantiles.
+\newblock \emph{Econometrica}, 46(1):33--50, 1978.
+
+
+\bibitem{hpa}
+Kubernetes Documentation,
+\newblock \emph{Horizontal Pod Autoscaling}.
+\newblock Available at: \url{https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/}
+
+\bibitem{deathstarbench}
+Y. Gan et al.,
+\newblock \emph{An Open-Source Benchmark Suite for Cloud and IoT Microservices}.
+\newblock arXiv:1905.11055, 2019.
+
+\bibitem{phpa}
+B. Choi et al.,
+\newblock \emph{pHPA: A Proactive Autoscaling Framework for Microservice Chain}.
+\newblock APNet, 2021.
+
+\bibitem{madu}
+S. Luo et al.,
+\newblock \emph{Microservice Auto Scaling via Workload Learning}.
+\newblock Proceedings of the ACM on Measurement and Analysis of Computing Systems, 2022.
+
+\bibitem{sinan}
+Y. Zhang et al.,
+\newblock \emph{Sinan: ML-Based and QoS-Aware Resource Management for Interactive Cloud Microservices}.
+\newblock ACM Symposium on Cloud Computing, 2021.
+
+\bibitem{graf}
+J. Park et al.,
+\newblock \emph{GRAF: A Graph Neural Network based Proactive Resource Allocation Framework for SLO-Oriented Microservices}.
+\newblock 2021.
+
+\bibitem{firm}
+H. Qiu et al.,
+\newblock \emph{FIRM: An Intelligent Fine-Grained Resource Management Framework for SLO-Oriented Microservices}.
+\newblock USENIX OSDI, 2020.
+
+\bibitem{pema}
+M. R. Hossen, M. A. Islam, and K. Ahmed,
+\newblock \emph{Practical Efficient Microservice Autoscaling with QoS Assurance}.
+\newblock arXiv:2202.00057, 2022.
+
+\bibitem{proscale}
+K. Cheng et al.,
+\newblock \emph{ProScale: Proactive Autoscaling for Microservice With Time-Varying Workload at the Edge}.
+\newblock IEEE Transactions on Parallel and Distributed Systems, 2023.
+
+\bibitem{graphphpa}
+H. X. Nguyen, S. Zhu, and M. Liu,
+\newblock \emph{Graph-PHPA: Graph-based Proactive Horizontal Pod Autoscaling for Microservices using LSTM-GNN}.
+\newblock arXiv:2209.02551, 2022.
+
+\bibitem{optscaler}
+D. Zou et al.,
+\newblock \emph{OptScaler: A Collaborative Framework for Robust Autoscaling in the Cloud}.
+\newblock VLDB, 2024.
+
+\bibitem{gal2016}
+Y. Gal and Z. Ghahramani,
+\newblock \emph{Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning}.
+\newblock ICML, 2016.
+
+\bibitem{kendall2017}
+A. Kendall and Y. Gal,
+\newblock \emph{What Uncertainties Do We Need in Bayesian Deep Learning for Computer Vision?}
+\newblock NeurIPS, 2017.
+
+\bibitem{koenker1978}
+R. Koenker and G. Bassett, Jr.,
+\newblock \emph{Regression Quantiles}.
+\newblock Econometrica, 46(1):33--50, 1978.
+\end{thebibliography}
+
+\end{document}
